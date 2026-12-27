@@ -31,3 +31,5 @@ npx supabase functions deploy generator
 3. Actions, GitHub Pages, Run workflow.
 
 Ключ Meshy в GitHub не добавляйте.
+
+Если функция опубликована через редактор в панели, выключите в её настройках Verify JWT: картинки и модели браузер загружает без заголовков, доступ ограничивают лимиты самой функции.
