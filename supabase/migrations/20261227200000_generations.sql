@@ -46,6 +46,8 @@ do $$ begin
   if exists (select from pg_roles where rolname = 'service_role') then
     revoke execute on function public.reserve_generation from anon, authenticated;
     grant execute on function public.reserve_generation to service_role;
+    revoke all on public.generations from anon, authenticated;
+    grant select, insert, update, delete on public.generations to service_role;
     insert into storage.buckets (id, name, public) values ('generations', 'generations', false) on conflict do nothing;
   end if;
 end $$;
