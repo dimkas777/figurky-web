@@ -12,6 +12,8 @@ export interface Deps {
   key: string;
   origin: string;
   dailyCredits: number;
+  /** Pokusy na zariadenie za deň, predvolene 3 */
+  perDevice?: number;
   salt: string;
   fetch: typeof fetch;
   reserve(r: Reserve): Promise<string>;
@@ -62,13 +64,13 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
 
     if (b.action === "sketch") {
       if (typeof b.image !== "string" || b.image.length > 9_000_000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.image)) throw new Fail(400, MSG.photo);
-      return json({ job: await start(d, "sketch", { image_url: b.image }, { kind: "sketch", device: b.device, ip, credits: COST.sketch, deviceMax: 3, ipMax: 12, daily: d.dailyCredits }) });
+      return json({ job: await start(d, "sketch", { image_url: b.image }, { kind: "sketch", device: b.device, ip, credits: COST.sketch, deviceMax: d.perDevice ?? 3, ipMax: Math.max(12, d.perDevice ?? 0), daily: d.dailyCredits }) });
     }
     if (b.action === "model") {
       if (typeof b.email !== "string" || b.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) throw new Fail(400, "Skontrolujte e-mail.");
       const sketch = await load(d, b.job);
       if (sketch.kind !== "sketch" || sketch.status !== "done") throw new Fail(400, MSG.bad);
-      return json({ job: await start(d, "model", { input_task_id: sketch.meshy_id }, { kind: "model", device: b.device, ip, credits: COST.model, deviceMax: 3, ipMax: 8, daily: d.dailyCredits, parent: sketch.id, email: b.email }) });
+      return json({ job: await start(d, "model", { input_task_id: sketch.meshy_id }, { kind: "model", device: b.device, ip, credits: COST.model, deviceMax: d.perDevice ?? 3, ipMax: Math.max(8, d.perDevice ?? 0), daily: d.dailyCredits, parent: sketch.id, email: b.email }) });
     }
     throw new Fail(400, MSG.bad);
   } catch (e) {

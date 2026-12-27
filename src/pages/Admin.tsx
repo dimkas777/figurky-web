@@ -5,7 +5,7 @@ import { fig } from "@/lib/content";
 import { eur, longDate } from "@/lib/pricing";
 import { STATUSES, STATUS_LABEL, actions, useStore, type Order, type Status } from "@/lib/store";
 
-const img = (o: Order) => (/^(data|https?):/.test(o.image) ? o.image : fig(o.image));
+const img = (o: Order) => (/^(data:|https?:|\/)/.test(o.image) ? o.image : fig(o.image));
 const PAY = { card: "Karta", transfer: "Prevod", cod: "Dobierka" };
 const LABELS: [keyof Prices, string, string][] = [["privesok", "Prívesok 6 cm", "€"], ["s", "Malá 10 cm", "€"], ["m", "Stredná 15 cm", "€"], ["l", "Veľká 20 cm", "€"], ["secondPct", "Druhá postava", "%"], ["baseText", "Text na podstavci", "€"], ["express", "Prednostná výroba", "€"], ["packeta", "Packeta", "€"], ["courier", "Kuriér", "€"], ["freeFrom", "Doprava zadarmo od", "€"], ["cod", "Dobierka", "€"], ["codMax", "Dobierka do sumy", "€"], ["daysMin", "Výroba od", "dní"], ["daysMax", "Výroba do", "dní"]];
 

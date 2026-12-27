@@ -48,7 +48,7 @@ export const SIZES: { id: SizeId; name: string; cm: number; note: string }[] = [
   { id: "l", name: "Veľká", cm: 20, note: "Na tortu alebo do vitríny" },
 ];
 
-export const FREE_SKETCHES = 3;
+export const FREE_SKETCHES = Number(import.meta.env.VITE_FREE_SKETCHES ?? 3);
 
 /** Skutočné recenzie. Sekcia sa na webe ukáže až od piatich. */
 export const REVIEWS: { name: string; text: string }[] = [];

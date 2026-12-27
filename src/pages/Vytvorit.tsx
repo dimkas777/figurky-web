@@ -190,7 +190,7 @@ function PhotoStep({ photo, setPhoto, hints, setHints, busy, progress, left, gen
         <div>
           <Generate disabled={!ready || left <= 0} busy={busy} onClick={onGo} label="Vytvoriť náhľad zadarmo" />
           <p className="mt-3 text-moss" aria-live="polite">
-            {busy ? (LIVE ? `Pripravujeme náhľad${progress ? `, hotových ${progress} %` : ""}. Nechajte stránku otvorenú.` : "Pripravujeme náhľad, trvá to pár sekúnd.") : left <= 0 ? "Dnešné tri náhľady ste už použili. Ďalšie budú zajtra." : !ready ? (photo ? (child && rights ? "Ešte potvrďte súhlas rodiča." : "Ešte potvrďte súhlas s použitím fotky.") : "Najprv vyberte fotku.") : `Dnes máte ešte ${left} z ${FREE_SKETCHES} náhľadov zadarmo.`}
+            {busy ? (LIVE ? `Pripravujeme náhľad${progress ? `, hotových ${progress} %` : ""}. Nechajte stránku otvorenú.` : "Pripravujeme náhľad, trvá to pár sekúnd.") : left <= 0 ? "Dnešné náhľady ste už použili. Ďalšie budú zajtra." : !ready ? (photo ? (child && rights ? "Ešte potvrďte súhlas rodiča." : "Ešte potvrďte súhlas s použitím fotky.") : "Najprv vyberte fotku.") : `Dnes máte ešte ${left} z ${FREE_SKETCHES} náhľadov zadarmo.`}
           </p>
           {hasSketch && <button className="link mt-2 min-h-11" onClick={onBack}>Späť na hotové náhľady</button>}
           {genError && <p role="alert" className="mt-3 font-semibold text-berry">{genError}</p>}

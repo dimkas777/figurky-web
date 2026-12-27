@@ -7,6 +7,7 @@ npm install
 npm run dev          # vývoj
 npm run build        # čisté adresy (/cennik), pre bežný hosting
 npm run build:pages  # adresy s #, pre GitHub Pages
+npm run live:pack    # drobec-live.mjs: web so skutočným generátorom na vlastnom počítači
 ```
 
 | Čo zmeniť | Kde |
