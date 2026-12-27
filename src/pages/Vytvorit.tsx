@@ -233,7 +233,7 @@ function SketchStep({ sketches, sel, setSel, busy, progress, left, genError, ema
         {!LIVE && <p className="border-l-4 border-pine pl-4">{hasPhoto ? "V skúšobnej verzii preberáme z fotky len farby. Podobu tváre doplní generátor po ostrom spustení." : "Toto je ukážková postavička. S vlastnou fotkou prevezme vaše farby."}</p>}
         <form onSubmit={submit} noValidate>
           <h2 className="h-md">Páči sa vám? Spravíme z nej 3D model</h2>
-          <p className="mt-2 mb-5">Model si otočíte zo všetkých strán. Odkaz naň pošleme na e-mail, aby ste sa k nemu mohli vrátiť.</p>
+          <p className="mt-2 mb-5">Model si otočíte zo všetkých strán.{" "}{LIVE ? "E-mail zatiaľ len uložíme k modelu, správy ešte neposielame." : "V ostrej verzii naň pošleme odkaz e-mailom, aby ste sa k nemu mohli vrátiť."}</p>
           <Field id="mail" label="E-mail" error={err}><input id="mail" type="email" autoComplete="email" inputMode="email" className="field" value={mail} aria-invalid={!!err} aria-describedby={err ? "mail-err" : undefined} onChange={(e) => { setMail(e.target.value); setErr(""); }} /></Field>
           <button className="btn btn-main mt-4 w-full sm:w-auto" disabled={busy}>{busy ? "Pripravujeme…" : "Vytvoriť 3D model"}</button>
           <p role="status" className="mt-3">{busy && LIVE && `Hotových ${progress} %. Model môže trvať niekoľko minút, nechajte stránku otvorenú.`}</p>

@@ -34,7 +34,7 @@ export function Sukromie() {
       <h2>Fotky detí</h2><p>Fotku dieťaťa môže nahrať len jeho rodič alebo človek so súhlasom rodiča.</p>
       <h2>Ukážky práce</h2><p>Vašu figúrku nezverejníme, kým nám na to nedáte samostatný súhlas.</p>
       <h2>Vaše práva</h2><p>Môžete žiadať prístup k údajom, opravu, vymazanie aj obmedzenie. Napíšte na {BRAND.email}. Sťažnosť môžete podať Úradu na ochranu osobných údajov SR.</p>
-      <h2>Skúšobná verzia</h2><p>{LIVE ? "Fotku zmenšíme, odstránime z nej polohu a pošleme ju generátoru Meshy. Sami si uložíme len náhľad a model." : "Táto ukážka fotku nikam neposiela. Spracuje ju váš prehliadač a po zatvorení stránky zmizne."} Skúšobné objednávky a správy ostávajú uložené vo vašom prehliadači, kým ich nezmažete.</p>
+      <h2>Skúšobná verzia</h2><p>{LIVE ? "Fotku zmenšíme, odstránime z nej polohu a pošleme ju generátoru Meshy. Sami si uložíme náhľad, model a e-mail, ktorý k nemu zadáte. Na vymazanie nám zatiaľ napíšte, automatické mazanie ešte nebeží." : "Táto ukážka fotku nikam neposiela. Spracuje ju váš prehliadač a po zatvorení stránky zmizne."} Skúšobné objednávky a správy ostávajú uložené vo vašom prehliadači, kým ich nezmažete.</p>
     </Doc>
   );
 }
