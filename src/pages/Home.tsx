@@ -148,7 +148,7 @@ export default function Home() {
   );
 }
 
-/** Ručne kreslený krúžok s ikonou, ozdoba z techlabkids.sk */
+/** Ručne kreslený krúžok s ikonou */
 function Blob({ d, className }: { d: string; className: string }) {
   return (
     <span aria-hidden className={`absolute hidden h-20 w-20 place-items-center sm:grid ${className}`}>

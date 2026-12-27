@@ -1,7 +1,7 @@
 /** Všetko, čo sa pri ostrom spustení mení na jednom mieste. */
 export const BRAND = {
-  name: "TechLabKids",
-  operator: "TechLabKids",
+  /** Pracovný názov, kým sa nevyberie značka */
+  name: "3D figúrky",
   company: "[obchodné meno]",
   address: "[ulica, PSČ, mesto]",
   ico: "[IČO]",

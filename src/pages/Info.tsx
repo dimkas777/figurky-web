@@ -108,7 +108,7 @@ export function Kontakt() {
         )}
         <address className="space-y-5 not-italic">
           {([["Telefón", BRAND.phone], ["E-mail", BRAND.email], ["Osobný odber", BRAND.pickup]] as const).filter(([, v]) => filled(v)).map(([t, v]) => <p key={t}><span className="block font-semibold">{t}</span>{v}</p>)}
-          <p><span className="block font-semibold">Kto figúrky vyrába</span>{BRAND.name}, <a className="link" href="https://www.techlabkids.sk">techlabkids.sk</a></p>
+          {filled(BRAND.company) && <p><span className="block font-semibold">Kto figúrky vyrába</span>{BRAND.company}</p>}
         </address>
       </div>
     </>

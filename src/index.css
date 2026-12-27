@@ -2,7 +2,7 @@
 @import "@fontsource-variable/nunito/wght.css";
 @import "@fontsource-variable/inter/wght.css";
 
-/* Farby, písma a zaoblenia podľa techlabkids.sk */
+/* Farby, písma a zaoblenia */
 @theme {
   --color-paper: #f6f7f9;
   --color-sky: #f5fdff;

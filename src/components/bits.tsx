@@ -18,7 +18,7 @@ export function Faqs({ items }: { items: [string, string][] }) {
   );
 }
 
-/** Stredný nadpis sekcie so štítkom, ako na techlabkids.sk */
+/** Stredný nadpis sekcie so štítkom */
 export function Head({ badge, title, id, children }: { badge: string; title: string; id?: string; children?: ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl text-center">
