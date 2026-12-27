@@ -2,7 +2,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { handle, type Deps, type Row } from "./core.ts";
 
 const env = (k: string) => { const v = Deno.env.get(k); if (!v) throw new Error(`Chýba ${k}`); return v; };
-const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+/** Staršie projekty majú service_role, novšie zoznam tajných kľúčov */
+const adminKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default as string | undefined);
+if (!adminKey) throw new Error("Chýba tajný kľúč projektu Supabase");
+const db = createClient(env("SUPABASE_URL"), adminKey);
 const files = db.storage.from("generations");
 
 const deps: Deps = {
