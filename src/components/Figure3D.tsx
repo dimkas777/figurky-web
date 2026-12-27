@@ -29,7 +29,8 @@ export default function Figure3D({ spec, print, className = "", poster, label, o
         size();
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         s.onPrinted = () => latest.current.onPrinted?.();
-        s.setSpec(latest.current.spec, !!print && !calm);
+        await s.setSpec(latest.current.spec, !!print && !calm);
+        if (dead) { s.dispose(); return; }
         if (print && calm) latest.current.onPrinted?.();
         const ro = new ResizeObserver(size);
         ro.observe(box);
@@ -51,14 +52,14 @@ export default function Figure3D({ spec, print, className = "", poster, label, o
   const key = JSON.stringify(spec);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    stage.current?.setSpec(latest.current.spec);
+    stage.current?.setSpec(latest.current.spec).catch(() => setState("fail"));
   }, [key]);
 
   return (
     <div className={`relative ${className}`}>
       <canvas ref={canvas} className={`figure absolute inset-0 h-full w-full ${state === "on" ? "" : "invisible"}`} tabIndex={0} role="img" aria-label={`${label}. Otočíte ju ťahaním alebo šípkami.`} />
       {state !== "on" && poster && <img src={poster} alt={label} className={`absolute inset-0 h-full w-full object-contain ${state === "wait" && print ? "opacity-0" : ""}`} />}
-      {state === "fail" && !poster && <p className="absolute inset-0 grid place-items-center p-8 text-center">Tento prehliadač nevie zobraziť 3D. Skúste novší Chrome, Safari alebo Firefox.</p>}
+      {state === "fail" && !poster && <p className="absolute inset-0 grid place-items-center p-8 text-center">Model sa nepodarilo zobraziť. Obnovte stránku alebo skúste novší prehliadač.</p>}
     </div>
   );
 }

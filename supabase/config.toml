@@ -1,0 +1,3 @@
+[functions.generator]
+# Volá ju verejný web bez prihlásenia, limity stráži samotná funkcia
+verify_jwt = false

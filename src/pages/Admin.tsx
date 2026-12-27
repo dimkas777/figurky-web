@@ -5,7 +5,7 @@ import { fig } from "@/lib/content";
 import { eur, longDate } from "@/lib/pricing";
 import { STATUSES, STATUS_LABEL, actions, useStore, type Order, type Status } from "@/lib/store";
 
-const img = (o: Order) => (o.image.startsWith("data:") ? o.image : fig(o.image));
+const img = (o: Order) => (/^(data|https?):/.test(o.image) ? o.image : fig(o.image));
 const PAY = { card: "Karta", transfer: "Prevod", cod: "Dobierka" };
 const LABELS: [keyof Prices, string, string][] = [["privesok", "Prívesok 6 cm", "€"], ["s", "Malá 10 cm", "€"], ["m", "Stredná 15 cm", "€"], ["l", "Veľká 20 cm", "€"], ["secondPct", "Druhá postava", "%"], ["baseText", "Text na podstavci", "€"], ["express", "Prednostná výroba", "€"], ["packeta", "Packeta", "€"], ["courier", "Kuriér", "€"], ["freeFrom", "Doprava zadarmo od", "€"], ["cod", "Dobierka", "€"], ["codMax", "Dobierka do sumy", "€"], ["daysMin", "Výroba od", "dní"], ["daysMax", "Výroba do", "dní"]];
 
@@ -88,6 +88,7 @@ function Detail({ o, owner, onClose }: { o: Order; owner: boolean; onClose: () =
           <label className="mt-6 block font-semibold">Stav<select className="field mt-1.5 font-normal" value={o.status} onChange={(e) => actions.setStatus(o.id, e.target.value as Status)}>{STATUSES.map((x) => <option key={x} value={x}>{STATUS_LABEL[x]}</option>)}</select></label>
           <div className="mt-5 flex flex-wrap gap-3">
             {!o.paid && <button className="btn btn-main" onClick={() => actions.patchOrder(o.id, { paid: true })}>Platba prišla</button>}
+            {o.scene.glb && <a href={o.scene.glb} download={`${o.id}.glb`} className="btn btn-quiet">Stiahnuť model</a>}
             <Link to={`/objednavka/${o.id}`} className="btn btn-quiet">Pohľad zákazníka</Link>
           </div>
           <p className="mt-5 text-sm text-moss">Súbor na tlač, štítok Packety a vrátenie platby sa pripoja spolu so serverovou časťou.</p>

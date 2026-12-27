@@ -24,6 +24,8 @@ export interface SceneSpec {
   /** Text na podstavci; prázdny reťazec = čistý podstavec */
   baseText?: string;
   baseColor?: string;
+  /** Adresa hotového modelu GLB z generátora; má prednosť pred figures */
+  glb?: string;
 }
 
 export const DEFAULT_PERSON: FigureSpec = {

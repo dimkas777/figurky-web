@@ -98,20 +98,38 @@ export class FigureStage {
     this.scene.add(this.nozzle);
   }
 
-  setSpec(spec: SceneSpec, print = false) {
+  private ticket = 0;
+  private glb?: { url: string; scene: THREE.Group };
+
+  /** Model z generátora sa najprv stiahne, vlastné figúrky sa postavia hneď */
+  async setSpec(spec: SceneSpec, print = false) {
+    const mine = ++this.ticket;
+    if (!spec.glb) return this.show(spec, print);
+    if (this.glb?.url !== spec.glb) {
+      const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+      const scene = (await new GLTFLoader().loadAsync(spec.glb)).scene;
+      if (mine !== this.ticket) return;
+      this.glb = { url: spec.glb, scene };
+    }
+    const copy = this.glb.scene.clone(true);
+    copy.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+    this.show(spec, print, copy);
+  }
+
+  private show(spec: SceneSpec, print: boolean, glb?: THREE.Object3D) {
     if (this.model) {
       this.pivot.remove(this.model);
       disposeGroup(this.model);
     }
-    this.model = buildScene(spec);
+    this.model = buildScene(spec, glb);
     const box = new THREE.Box3().setFromObject(this.model);
     this.height = box.max.y;
     this.width = Math.max(box.max.x, -box.min.x) * 2;
-    this.floor.scale.x = spec.figures.length > 1 ? 1.5 : 1;
+    this.floor.scale.x = !glb && spec.figures.length > 1 ? 1.5 : 1;
     this.floor.visible = spec.baseText !== undefined;
     this.model.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh) (m.material as THREE.Material).clippingPlanes = [this.clip];
+      if (m.isMesh) for (const mat of [m.material].flat()) mat.clippingPlanes = [this.clip];
     });
     this.pivot.add(this.model);
     this.frame();
@@ -232,6 +250,8 @@ export class FigureStage {
   }
 
   dispose() {
+    this.ticket++;
+    this.visible = false;
     cancelAnimationFrame(this.raf);
     this.cleanups.forEach((f) => f());
     if (this.model) disposeGroup(this.model);

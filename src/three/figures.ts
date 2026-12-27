@@ -426,11 +426,20 @@ function labelTexture(text: string, bg: string, ink: string) {
 
 export const BASE_H = 0.16;
 
-export function buildScene(s: SceneSpec): THREE.Group {
+export function buildScene(s: SceneSpec, model?: THREE.Object3D): THREE.Group {
   const root = new THREE.Group();
-  const n = s.figures.length;
+  const n = model ? 1 : s.figures.length;
   const gap = n > 1 ? 1.06 : 0;
-  s.figures.forEach((f, i) => {
+  if (model) {
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const k = Math.min(2.05 / size.y, 1.9 / Math.max(size.x, size.z));
+    const holder = new THREE.Group();
+    model.scale.multiplyScalar(k);
+    model.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * k, -(box.min.z + size.z / 2) * k);
+    holder.add(model);
+    root.add(holder);
+  } else s.figures.forEach((f, i) => {
     const g = buildFigure(f);
     g.position.x = (i - (n - 1) / 2) * gap;
     if (n > 1) g.rotation.y = i === 0 ? 0.16 : -0.16;
@@ -465,8 +474,9 @@ export function disposeGroup(g: THREE.Object3D) {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     m.geometry.dispose();
-    const mat = m.material as THREE.MeshStandardMaterial;
-    mat.map?.dispose();
-    mat.dispose();
+    for (const mat of [m.material].flat() as THREE.MeshStandardMaterial[]) {
+      mat.map?.dispose();
+      mat.dispose();
+    }
   });
 }

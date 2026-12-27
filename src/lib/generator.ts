@@ -3,9 +3,78 @@ import { DEFAULT_PERSON } from "@/three/spec";
 
 /**
  * Jediné miesto, kde web hovorí s generátorom.
- * V skúšobnom režime vyberie farby z fotky priamo v prehliadači a poskladá ukážkovú postavičku.
- * V ostrej verzii nahraďte telo createSketch volaním serverovej funkcie (pozri LOVABLE.md).
+ * S premennou VITE_GENERATOR_URL volá serverovú funkciu supabase/functions/generator (Meshy).
+ * Bez nej beží skúšobný režim: farby z fotky vyberie prehliadač a poskladá ukážkovú postavičku.
  */
+const URL_ = (import.meta.env.VITE_GENERATOR_URL as string | undefined)?.replace(/\/$/, "");
+export const LIVE = !!URL_;
+
+export interface Sketch { spec: SceneSpec; image?: string; job?: string }
+
+function device() {
+  const k = "drobec-device";
+  try {
+    const old = localStorage.getItem(k);
+    if (old) return old;
+    const id = crypto.randomUUID();
+    localStorage.setItem(k, id);
+    return id;
+  } catch { return crypto.randomUUID(); }
+}
+
+/** Chyba s vetou, ktorú môžeme ukázať zákazníkovi */
+export class GeneratorError extends Error {}
+
+async function call(init: { body?: object; job?: string }): Promise<{ job: string; status: string; progress: number; error?: string }> {
+  let r: Response;
+  try {
+    r = init.body
+      ? await fetch(URL_!, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...init.body, device: device() }) })
+      : await fetch(`${URL_}?job=${init.job}`);
+  } catch { throw new GeneratorError("Spojenie sa prerušilo. Skontrolujte internet a skúste to znova."); }
+  const b = await r.json().catch(() => ({}));
+  if (!r.ok) throw new GeneratorError(b.error ?? "Generátor je dočasne nedostupný. Skúste to neskôr.");
+  return b;
+}
+
+async function wait(job: string, onProgress: (p: number) => void) {
+  const end = Date.now() + 15 * 60_000;
+  let misses = 0;
+  while (Date.now() < end) {
+    try {
+      const s = await call({ job });
+      misses = 0;
+      if (s.status === "done") return;
+      if (s.status === "failed") throw Object.assign(new GeneratorError(s.error), { final: true });
+      onProgress(s.progress);
+    } catch (e) { if ((e as { final?: boolean }).final || ++misses > 4) throw e; }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  throw new GeneratorError("Trvá to dlhšie než zvyčajne. Skúste to o chvíľu znova.");
+}
+
+const fileUrl = (job: string) => `${URL_}?file=${job}`;
+
+/** Zmenší fotku a uloží ju nanovo, čím zmizne poloha a ostatné údaje z EXIF */
+async function shrink(url: string) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(img.naturalWidth * k);
+  cv.height = Math.round(img.naturalHeight * k);
+  cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.9);
+}
+
+/** 3D model z vybraného náhľadu. V skúšobnom režime je hotový hneď. */
+export async function createModel(s: Sketch, email: string, onProgress: (p: number) => void): Promise<SceneSpec> {
+  if (!LIVE || !s.job) return structuredClone(s.spec);
+  const { job } = await call({ body: { action: "model", job: s.job, email } });
+  await wait(job, onProgress);
+  return { figures: [], baseText: "", glb: fileUrl(job) };
+}
 export interface Hints { subject: "person" | "couple" | "dog" | "cat"; hairStyle: HairStyle; glasses: boolean; beard: boolean; skirt: boolean }
 export interface PhotoInfo { url: string; warnings: string[]; palette: Palette | null }
 interface Palette { hair: string; skin: string; top: string; bottom: string }
@@ -81,7 +150,17 @@ const SAMPLE: Palette[] = [
   { hair: "#b8743a", skin: "#f3cbab", top: "#b3264a", bottom: "#4a5a48" },
 ];
 
-export async function createSketch(photo: PhotoInfo | null, h: Hints, attempt: number): Promise<SceneSpec> {
+export async function createSketch(photo: PhotoInfo | null, h: Hints, attempt: number, onProgress: (p: number) => void): Promise<Sketch> {
+  if (LIVE) {
+    if (!photo) throw new GeneratorError("Najprv vyberte fotku.");
+    const { job } = await call({ body: { action: "sketch", image: await shrink(photo.url) } });
+    await wait(job, onProgress);
+    return { spec: { figures: [], baseText: "" }, image: fileUrl(job), job };
+  }
+  return { spec: await demoSketch(photo, h, attempt) };
+}
+
+async function demoSketch(photo: PhotoInfo | null, h: Hints, attempt: number): Promise<SceneSpec> {
   await new Promise((r) => setTimeout(r, 1700));
   const p = photo?.palette ?? SAMPLE[attempt % SAMPLE.length];
   const pose = (["wave", "hips", "stand"] as const)[attempt % 3];

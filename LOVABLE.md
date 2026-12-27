@@ -24,9 +24,20 @@ Lovable переписывает проект на свой стек (TanStack S
 
 **Генератор (Meshy)**
 
-> Implement `createSketch` in `src/lib/generator.ts` through a server function using the Meshy Creative Lab Figure API: prototype task for the free sketch, build task for the 3D model after the e-mail is confirmed. Queue the jobs, poll status on the server, copy results to our storage. The API key stays on the server. Limit to 3 sketches per day by device, e-mail and IP, add bot protection and a daily spending cap set in admin. A failed job does not use up an attempt. Show the returned GLB in `Figure3D` instead of the built-in sample figure.
+Код уже написан: `supabase/functions/generator` (функция) и `supabase/migrations` (таблица, лимиты, закрытое хранилище). Проверен на имитации Meshy, с настоящим ключом ещё нет.
 
-После этого удалите в `Vytvorit.tsx` фразу про пробную версию и выбор цветов, если модель из генератора его не поддерживает.
+> Port `supabase/functions/generator/core.ts` and the migration to this project's backend without changing the logic: limits are reserved in the database before Meshy is called, failed jobs do not count, results are copied to the private `generations` bucket. Set the frontend variable `VITE_GENERATOR_URL` to the function address. Add bot protection (for example Turnstile) to the sketch request. Ask me for the secrets, do not put them in the code.
+
+| Секрет | Что вписать |
+| --- | --- |
+| `MESHY_API_KEY` | Ключ из настроек API в Meshy, нужен план Pro или выше |
+| `SITE_ORIGIN` | Адрес сайта, например `https://drobec.sk` |
+| `IP_SALT` | Любой длинный случайный текст |
+| `DAILY_CREDITS` | Потолок кредитов в день, по умолчанию 200 |
+
+Лимиты: 3 эскиза и 3 модели в день на устройство, 12 эскизов и 8 моделей на один IP. Эскиз считается за 6 кредитов, модель за 30.
+
+Ещё не сделано: подтверждение email кодом, письмо со ссылкой на модель, удаление файлов через 7 и 60 дней, питомцы и пары (пока включён только один человек, список `SUBJECTS` в `Vytvorit.tsx`).
 
 **Оплата**
 

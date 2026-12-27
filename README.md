@@ -14,9 +14,9 @@ npm run build:pages  # adresy s #, pre GitHub Pages
 | Názov, firma, IČO, telefón, e-mail | `src/lib/config.ts` |
 | Ceny, dni výroby, limity | `src/lib/config.ts`, dočasne aj v `/admin` |
 | Texty stránok pre skupiny, otázky | `src/lib/content.ts` |
-| Napojenie generátora | `src/lib/generator.ts` |
+| Generátor: web a serverová časť pre Meshy | `src/lib/generator.ts`, `supabase/functions/generator` |
 | Objednávky a správy (teraz v prehliadači) | `src/lib/store.ts` |
 | Ukážkové figúrky | `src/three/samples.ts`, obrázky vyrobí `tools/render.py` |
 
-Web beží v skúšobnom režime: neplatí sa, fotky ostávajú v prehliadači, `/admin` nemá prihlásenie a stránka má `noindex`.
+Bez `VITE_GENERATOR_URL` web beží v skúšobnom režime: neplatí sa, fotky ostávajú v prehliadači, `/admin` nemá prihlásenie a stránka má `noindex`.
 Postup prenosu do Lovable je v `LOVABLE.md`.

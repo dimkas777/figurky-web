@@ -6,11 +6,11 @@ import { SAMPLES } from "/src/three/samples.ts";
 await document.fonts.load('700 40px "Bricolage Grotesque Variable"', "áčďéľšťžý");
 const stage = new FigureStage(document.getElementById("c"), { preserve: true });
 stage.setVisible(false);
-window.shot = (name, w, h, yaw = -0.32, noBase = false, print = 1) => {
+window.shot = async (name, w, h, yaw = -0.32, noBase = false, print = 1) => {
   stage.resize(w, h, 1);
   const s = structuredClone(SAMPLES[name]);
   if (noBase) delete s.baseText;
-  stage.setSpec(s); stage.setYaw(yaw); stage.setPrint(print);
+  await stage.setSpec(s); stage.setYaw(yaw); stage.setPrint(print);
   return stage.snapshot("image/png");
 };
 window.names = Object.keys(SAMPLES); window.ready = true;

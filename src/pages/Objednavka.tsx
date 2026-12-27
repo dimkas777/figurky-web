@@ -18,7 +18,7 @@ export default function Objednavka() {
   return (
     <div className="wrap grid gap-12 pt-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
       <div>
-        {o.scene.figures.length ? <Figure3D spec={{ ...o.scene, baseText: o.options.size === "privesok" ? undefined : o.options.baseText }} label="Vaša figúrka" className="h-[25rem] bg-blush md:h-[34rem]" /> : <div className="bg-blush"><img src={fig(o.image)} alt="Figúrka" className="mx-auto h-[25rem] object-contain md:h-[34rem]" /></div>}
+        {o.scene.figures.length || o.scene.glb ? <Figure3D spec={{ ...o.scene, baseText: o.options.size === "privesok" ? undefined : o.options.baseText }} label="Vaša figúrka" className="h-[25rem] bg-blush md:h-[34rem]" /> : <div className="bg-blush"><img src={fig(o.image)} alt="Figúrka" className="mx-auto h-[25rem] object-contain md:h-[34rem]" /></div>}
         <div className="shelf pt-3"><p className="font-display text-xl font-semibold">{sk(s.name)}, {s.cm} cm</p><p className="text-moss">{o.customer.address}</p></div>
       </div>
       <div>
