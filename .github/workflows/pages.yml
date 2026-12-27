@@ -22,6 +22,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build:pages
+        env:
+          # Адрес серверной функции. Пусто: сайт соберётся как демо без генерации
+          VITE_GENERATOR_URL: ${{ vars.GENERATOR_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
