@@ -4,7 +4,7 @@ import "@fontsource-variable/nunito/wght.css";
 import { FigureStage } from "/src/three/stage.ts";
 import { SAMPLES } from "/src/three/samples.ts";
 await document.fonts.load('800 40px "Nunito Variable"', "áčďéľšťžý");
-const stage = new FigureStage(document.getElementById("c"), { preserve: true });
+const stage = window.stage = new FigureStage(document.getElementById("c"), { preserve: true });
 stage.setVisible(false);
 window.shot = async (name, w, h, yaw = -0.32, noBase = false, print = 1) => {
   stage.resize(w, h, 1);

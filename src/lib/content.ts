@@ -8,7 +8,7 @@ export interface Segment {
 
 export const SEGMENTS: Segment[] = [
   {
-    slug: "svadba", color: "#e23b74", nav: "Svadba", img: "svadba", alt: "Figúrka ženícha v zelenom obleku a nevesty so závojom na spoločnom podstavci",
+    slug: "svadba", color: "#e23b74", nav: "Svadba", img: "svadba", alt: "Realistická figúrka ženícha v modrom obleku a nevesty so závojom na spoločnom podstavci",
     shelf: "Svadobný pár", shelfNote: "Na tortu aj na poličku po nej",
     title: "Vy dvaja na svadobnej torte",
     lead: "Figúrka podľa fotky, s vašimi vlasmi, šatami a oblekom. Po svadbe zostane doma, nie v krabici od torty.",
@@ -40,7 +40,7 @@ export const SEGMENTS: Segment[] = [
     cta: "Vytvoriť náhľad dieťaťa zadarmo",
   },
   {
-    slug: "zvierata", color: "#f68a1e", nav: "Zvieratá", img: "pes", alt: "Sediaci hnedo-biely pes s červeným obojkom",
+    slug: "zvierata", color: "#f68a1e", nav: "Zvieratá", img: "pes", alt: "Realistická figúrka hnedo-bieleho bígla",
     shelf: "Pes alebo mačka", shelfNote: "Aj so škvrnou na správnom mieste",
     title: "Váš pes. Vydrží sedieť, kým ho odfotíte",
     lead: "Prenesieme farbu srsti, škvrny aj uši. Stačí fotka, na ktorej sa pozerá približne do objektívu.",
@@ -56,8 +56,8 @@ export const SEGMENTS: Segment[] = [
     cta: "Vytvoriť náhľad zvieraťa zadarmo", preset: "dog",
   },
   {
-    slug: "postavy", color: "#964fd8", nav: "Hrdinovia", img: "rytier", alt: "Rytier s korunou, červeným plášťom a zdvihnutým mečom",
-    shelf: "Vaša postava z hry", shelfNote: "Meč, plášť a vaša tvár",
+    slug: "postavy", color: "#964fd8", nav: "Hrdinovia", img: "rytier", alt: "Realistická figúrka bojovníka s prilbou, fialovým plášťom a sekerou",
+    shelf: "Vaša postava z hry", shelfNote: "Sekera, plášť a vaša tvár",
     title: "Vaša postava konečne mimo tabuľky so štatistikami",
     lead: "Rytier, čarodejnica alebo kapitánka vesmírnej lode s vašou tvárou. Vymyslíte ju vy, my ju vytlačíme.",
     points: [

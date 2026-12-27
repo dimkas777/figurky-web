@@ -124,8 +124,9 @@ export class FigureStage {
     this.model = buildScene(spec, glb);
     const box = new THREE.Box3().setFromObject(this.model);
     this.height = box.max.y;
-    this.width = Math.max(box.max.x, -box.min.x) * 2;
-    this.floor.scale.x = !glb && spec.figures.length > 1 ? 1.5 : 1;
+    this.width = Math.max(box.max.x, -box.min.x, box.max.z * 0.9, -box.min.z * 0.9) * 2;
+    const [R, sx] = this.model.userData.base as [number, number];
+    this.floor.scale.set((R * sx) / 0.74, R / 0.74, 1);
     this.floor.visible = spec.baseText !== undefined;
     this.model.traverse((o) => {
       const m = o as THREE.Mesh;

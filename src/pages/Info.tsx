@@ -8,7 +8,7 @@ import { track } from "@/lib/analytics";
 import { eur, quote } from "@/lib/pricing";
 import { actions, useStore } from "@/lib/store";
 
-const GALLERY = [["svadba", "Eva a Marek", "Svadobný pár", "Svadba", "/svadba", "#e23b74"], ["pes", "Bruno", "Pes so škvrnou na čele", "Zvieratá", "/zvierata", "#f68a1e"], ["kresba", "Bublák", "Postavička z detskej kresby", "Deti", "/deti", "#27a567"], ["rytier", "Sir Tomáš", "Rytier s korunou a mečom", "Hrdinovia", "/postavy", "#964fd8"], ["dedko", "Dedko Jano", "Darček k sedemdesiatke", "Rodina", "/vytvorit", "#2b7bd6"], ["macka", "Micka", "Sivá mačka s bielymi labkami", "Zvieratá", "/zvierata", "#10b5cb"], ["dievca", "Nela, 6 rokov", "Prvý školský deň", "Deti", "/deti", "#f2b81f"], ["maskot", "Stavbár", "Maskot stavebnej firmy", "Firmy", "/firmy", "#f68a1e"], ["hero", "Najlepší brat", "Kučery a okuliare", "Rodina", "/vytvorit", "#10b5cb"]];
+const GALLERY = [["svadba", "Eva a Marek", "Svadobný pár", "Svadba", "/svadba", "#e23b74"], ["pes", "Bruno", "Bígl s bielou lysinkou", "Zvieratá", "/zvierata", "#f68a1e"], ["kresba", "Bublák", "Postavička z detskej kresby", "Deti", "/deti", "#27a567"], ["rytier", "Tomáš Nebojsa", "Bojovník s prilbou a sekerou", "Hrdinovia", "/postavy", "#964fd8"], ["dedko", "Dedko Jano", "Darček k sedemdesiatke", "Rodina", "/vytvorit", "#2b7bd6"], ["ovciak", "Rex", "Nemecký ovčiak", "Zvieratá", "/zvierata", "#10b5cb"], ["lucia", "Lucia", "Darček pre kamarátku", "Rodina", "/vytvorit", "#f2b81f"], ["maskot", "Stavbár", "Maskot stavebnej firmy", "Firmy", "/firmy", "#f68a1e"], ["hero", "Najlepší brat", "Obľúbená modrá košeľa", "Rodina", "/vytvorit", "#10b5cb"]];
 
 export function Galeria() {
   const [f, setF] = useState("Všetko");

@@ -403,21 +403,22 @@ export function buildFigure(f: FigureSpec): THREE.Group {
   }
 }
 
-function labelTexture(text: string, bg: string, ink: string) {
+function labelTexture(text: string, bg: string, ink: string, length = 1.12) {
+  const W = Math.round((1024 * length) / 1.12);
   const cv = document.createElement("canvas");
-  cv.width = 1024;
+  cv.width = W;
   cv.height = 128;
   const c = cv.getContext("2d")!;
   c.fillStyle = bg;
-  c.fillRect(0, 0, 1024, 128);
+  c.fillRect(0, 0, W, 128);
   c.fillStyle = ink;
   let size = 84;
   const font = () => (c.font = `800 ${size}px "Nunito Variable", sans-serif`);
   font();
-  while (c.measureText(text).width > 940 && size > 30) { size -= 4; font(); }
+  while (c.measureText(text).width > W * 0.92 && size > 30) { size -= 4; font(); }
   c.textAlign = "center";
   c.textBaseline = "middle";
-  c.fillText(text, 512, 70);
+  c.fillText(text, W / 2, 70);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -430,13 +431,28 @@ export function buildScene(s: SceneSpec, model?: THREE.Object3D): THREE.Group {
   const root = new THREE.Group();
   const n = model ? 1 : s.figures.length;
   const gap = n > 1 ? 1.06 : 0;
+  let R = n > 1 ? 0.98 : 0.74;
+  let sx = n > 1 ? 1.22 : 1;
   if (model) {
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
     const k = Math.min(2.05 / size.y, 1.9 / Math.max(size.x, size.z));
     const holder = new THREE.Group();
+    // Podstavec sa riadi tým, čím sa figúrka dotýka zeme, nie zdvihnutou rukou
+    model.updateMatrixWorld(true);
+    const foot = new THREE.Box3();
+    const v = new THREE.Vector3();
+    model.traverse((o) => {
+      const p = (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.getAttribute("position");
+      if (p) for (let i = 0; i < p.count; i++) if (v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).y < box.min.y + size.y * 0.07) foot.expandByPoint(v);
+    });
+    const fs = foot.getSize(new THREE.Vector3()).multiplyScalar(k);
+    const mid = foot.getCenter(new THREE.Vector3());
+    R = THREE.MathUtils.clamp(Math.max(fs.z * 0.62, fs.x * 0.5) + 0.13, 0.46, 0.98);
+    sx = THREE.MathUtils.clamp((fs.x * 0.56 + 0.13) / R, 1, 1.3);
+    if (sx > 1.02) R = THREE.MathUtils.clamp(R, 0.46, (fs.x * 0.56 + 0.13) / sx);
     model.scale.multiplyScalar(k);
-    model.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * k, -(box.min.z + size.z / 2) * k);
+    model.position.set(-mid.x * k, -box.min.y * k, -mid.z * k);
     holder.add(model);
     root.add(holder);
   } else s.figures.forEach((f, i) => {
@@ -448,24 +464,23 @@ export function buildScene(s: SceneSpec, model?: THREE.Object3D): THREE.Group {
   if (s.baseText !== undefined) {
     root.children.forEach((c) => (c.position.y = BASE_H));
     const color = s.baseColor ?? "#16213a";
-    const R = n > 1 ? 0.98 : 0.74;
-    const sx = n > 1 ? 1.22 : 1;
     const geo = new THREE.LatheGeometry([[0, 0], [R, 0], [R + 0.02, 0.02], [R + 0.02, BASE_H - 0.03], [R, BASE_H - 0.005], [R - 0.02, BASE_H], [0, BASE_H]].map((p) => new THREE.Vector2(...(p as [number, number]))), 96);
     const base = new THREE.Mesh(geo, plastic(color));
     base.scale.set(sx, 1, 1);
     base.receiveShadow = base.castShadow = true;
     root.add(base);
     if (s.baseText) {
-      const arc = n > 1 ? 1.15 : 1.5;
+      const arc = Math.min(1.12 / R, 2.3);
       const plate = new THREE.Mesh(
         new THREE.CylinderGeometry(R + 0.026, R + 0.026, BASE_H - 0.045, 48, 1, true, -arc / 2, arc),
-        new THREE.MeshStandardMaterial({ map: labelTexture(s.baseText, color, "#f7f3ea"), roughness: 0.6 }),
+        new THREE.MeshStandardMaterial({ map: labelTexture(s.baseText, color, "#f7f3ea", arc * R), roughness: 0.6 }),
       );
       plate.position.y = BASE_H / 2 - 0.005;
       plate.scale.set(sx, 1, 1);
       root.add(plate);
     }
   }
+  root.userData.base = [R, sx];
   return root;
 }
 

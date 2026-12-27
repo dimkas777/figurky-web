@@ -8,18 +8,19 @@ import { FAQ, SEGMENTS, fig } from "@/lib/content";
 import { eur } from "@/lib/pricing";
 import { useStore } from "@/lib/store";
 import { SAMPLES } from "@/three/samples";
-import type { HairStyle } from "@/three/spec";
 
-const TOPS = [["#10b5cb", "tyrkysové"], ["#f68a1e", "oranžové"], ["#964fd8", "fialové"], ["#e23b74", "ružové"]] as const;
-const HAIRS: [HairStyle, string, string][] = [["curly", "#6b3a22", "Kučery"], ["short", "#2f211b", "Krátke"], ["long", "#c08a4a", "Dlhé"], ["bald", "#8a6a50", "Žiadne"]];
+const SHOW = [
+  ["hero", "Brat", "Realistická figúrka mladého muža v modrej košeli, ktorý máva"],
+  ["svadba", "Svadba", "Realistická figúrka ženícha a nevesty s kyticou"],
+  ["dedko", "Dedko", "Realistická figúrka šedivého muža v saku"],
+  ["rytier", "Hrdina", "Realistická figúrka bojovníka s prilbou, plášťom a sekerou"],
+  ["pes", "Pes", "Realistická figúrka bígla"],
+] as const;
 
 export default function Home() {
   const { prices } = useStore();
-  const [top, setTop] = useState(0);
-  const [hair, setHair] = useState(0);
+  const [who, setWho] = useState(0);
   const [size, setSize] = useState<SizeId>("m");
-  const hero = structuredClone(SAMPLES.hero);
-  Object.assign(hero.figures[0], { top: TOPS[top][0], hairStyle: HAIRS[hair][0], hair: HAIRS[hair][1] });
 
   return (
     <>
@@ -38,16 +39,9 @@ export default function Home() {
             <Blob className="-right-5 -bottom-6 z-10" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.300 1 2.100h5c0-.8.4-1.600 1-2.100A6 6 0 0 0 12 3" />
             <div className="rounded-[2.75rem] bg-white p-3 shadow-lift">
               <div className="rounded-[2.1rem] bg-[linear-gradient(160deg,#cdf0f6,#eefafc)] pb-4">
-                <Figure3D spec={hero} print poster={fig("hero")} label="Kučeravá figúrka s okuliarmi, ktorá máva" className="mx-auto h-[23rem] sm:h-[28rem]" />
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 px-3">
-                  <div role="radiogroup" aria-label="Farba trička" className="flex items-center">
-                    <span className="mr-1.5 font-semibold">Tričko</span>
-                    {TOPS.map(([c, n], k) => <button key={c} role="radio" aria-checked={top === k} aria-label={n} onClick={() => setTop(k)} className="grid h-11 w-10 place-items-center"><span className={`block h-7 w-7 rounded-full ${top === k ? "ring-3 ring-navy ring-offset-3 ring-offset-white" : ""}`} style={{ background: c }} /></button>)}
-                  </div>
-                  <div role="radiogroup" aria-label="Vlasy" className="flex items-center gap-3">
-                    <span className="font-semibold">Vlasy</span>
-                    {HAIRS.map(([id, , n], k) => <button key={id} role="radio" aria-checked={hair === k} onClick={() => setHair(k)} className={`min-h-11 underline-offset-6 ${hair === k ? "font-bold text-teal underline decoration-2" : "hover:underline"}`}>{n}</button>)}
-                  </div>
+                <Figure3D spec={SAMPLES[SHOW[who][0]]} print poster={fig(SHOW[who][0])} label={SHOW[who][2]} className="mx-auto h-[23rem] sm:h-[28rem]" />
+                <div role="radiogroup" aria-label="Ukážková figúrka" className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 sm:text-lg">
+                  {SHOW.map(([id, n], k) => <button key={id} role="radio" aria-checked={who === k} onClick={() => setWho(k)} className={`min-h-11 underline-offset-6 ${who === k ? "font-bold text-teal underline decoration-2" : "hover:underline"}`}>{n}</button>)}
                 </div>
               </div>
             </div>
@@ -141,7 +135,7 @@ export default function Home() {
             <p className="mt-4 max-w-[42ch] text-lg">Náhľad je zadarmo a nič si nemusíte inštalovať.</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"><Link to="/vytvorit" className="btn bg-white text-navy hover:bg-sky">Vytvoriť náhľad zadarmo</Link><Link className="font-semibold underline underline-offset-4" to="/kontakt">Radšej sa spýtam</Link></div>
           </div>
-          <img src={fig("dedko")} alt="Figúrka dedka s bielou bradou a okuliarmi" loading="lazy" className="mx-auto h-72 object-contain object-bottom md:h-[25rem]" />
+          <img src={fig("dedko")} alt="Figúrka šedivého dedka v károvanom saku" loading="lazy" className="mx-auto h-72 object-contain object-bottom md:h-[25rem]" />
         </div>
       </section>
     </>
@@ -162,7 +156,7 @@ function Blob({ d, className }: { d: string; className: string }) {
 function PhotoFrame({ className = "", fx = "", plain }: { className?: string; fx?: string; plain?: boolean }) {
   return (
     <div className={`aspect-[4/5] overflow-hidden ${plain ? "" : "rounded-lg border-8 border-b-28 border-white shadow-[0_14px_26px_-14px_rgb(15_23_41/.7)]"} ${className}`} style={{ background: "linear-gradient(#bcd3d6 0 62%, #9fb894 62%)" }}>
-      <div className={`h-full w-full ${fx}`}><img src={fig("hero")} alt="" className="mt-[4%] w-full max-w-none scale-[1.28] origin-top" /></div>
+      <div className={`h-full w-full ${fx}`}><img src={fig("foto")} alt="" className="h-full w-full object-cover object-top" /></div>
     </div>
   );
 }
