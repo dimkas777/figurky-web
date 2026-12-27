@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { BRAND, DEMO } from "@/lib/config";
 import { SEGMENTS } from "@/lib/content";
+import { LIVE } from "@/lib/generator";
 
 const NAV = [["/galeria", "Galéria"], ["/cennik", "Cenník"], ["/firmy", "Pre firmy"], ["/faq", "Otázky"]] as const;
 
@@ -23,7 +24,7 @@ export default function Layout() {
       <a href="#obsah" onClick={(e) => { e.preventDefault(); document.getElementById("obsah")?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Preskočiť na obsah</a>
       {DEMO && (
         <p className="bg-pine px-5 py-1.5 text-center text-sm text-mist">
-          Skúšobná verzia. Nič sa neplatí a fotky neopustia váš prehliadač. <Link to="/admin" className="underline underline-offset-2">Administrácia</Link>
+          Skúšobná verzia. Nič sa neplatí{LIVE ? ", fotku pošleme generátoru modelov Meshy." : " a fotky neopustia váš prehliadač."} <Link to="/admin" className="underline underline-offset-2">Administrácia</Link>
         </p>
       )}
       <header className="relative z-30 bg-mist">

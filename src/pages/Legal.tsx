@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Field, PageHead, validEmail } from "@/components/bits";
 import { BRAND } from "@/lib/config";
+import { LIVE } from "@/lib/generator";
 import { eur } from "@/lib/pricing";
 import { actions, useStore } from "@/lib/store";
 
@@ -33,7 +34,7 @@ export function Sukromie() {
       <h2>Fotky detí</h2><p>Fotku dieťaťa môže nahrať len jeho rodič alebo človek so súhlasom rodiča.</p>
       <h2>Ukážky práce</h2><p>Vašu figúrku nezverejníme, kým nám na to nedáte samostatný súhlas.</p>
       <h2>Vaše práva</h2><p>Môžete žiadať prístup k údajom, opravu, vymazanie aj obmedzenie. Napíšte na {BRAND.email}. Sťažnosť môžete podať Úradu na ochranu osobných údajov SR.</p>
-      <h2>Skúšobná verzia</h2><p>Táto ukážka fotku nikam neposiela. Spracuje ju váš prehliadač a po zatvorení stránky zmizne. Skúšobné objednávky a správy ostávajú uložené vo vašom prehliadači, kým ich nezmažete.</p>
+      <h2>Skúšobná verzia</h2><p>{LIVE ? "Fotku zmenšíme, odstránime z nej polohu a pošleme ju generátoru Meshy. Sami si uložíme len náhľad a model." : "Táto ukážka fotku nikam neposiela. Spracuje ju váš prehliadač a po zatvorení stránky zmizne."} Skúšobné objednávky a správy ostávajú uložené vo vašom prehliadači, kým ich nezmažete.</p>
     </Doc>
   );
 }
