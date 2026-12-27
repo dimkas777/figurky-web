@@ -26,7 +26,7 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-y-0 right-0 hidden w-[51%] bg-blush lg:block" aria-hidden />
         <div className="wrap relative grid items-center lg:min-h-[41rem] lg:grid-cols-[1.02fr_1fr]">
-          <div className="relative z-10 py-10 lg:py-14">
+          <div className="relative z-10 py-10 lg:py-14 lg:pr-12">
             <h1 className="h-xl max-w-[9.5ch]">Z vašej fotky spravíme figúrku</h1>
             <p className="mt-6 max-w-[42ch] text-xl leading-relaxed">Nahrajte fotku a o chvíľu uvidíte, ako bude vyzerať. Keď sa vám zapáči, vytlačíme ju vo farbe a pošleme domov.</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
