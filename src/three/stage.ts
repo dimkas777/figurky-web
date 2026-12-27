@@ -16,10 +16,10 @@ function contactShadow() {
   cv.width = cv.height = 256;
   const c = cv.getContext("2d")!;
   const g = c.createRadialGradient(128, 128, 40, 128, 128, 126);
-  g.addColorStop(0, "rgba(20,40,34,.42)");
-  g.addColorStop(0.62, "rgba(20,40,34,.3)");
-  g.addColorStop(0.8, "rgba(20,40,34,.14)");
-  g.addColorStop(1, "rgba(20,40,34,0)");
+  g.addColorStop(0, "rgba(15,23,41,.42)");
+  g.addColorStop(0.62, "rgba(15,23,41,.3)");
+  g.addColorStop(0.8, "rgba(15,23,41,.14)");
+  g.addColorStop(1, "rgba(15,23,41,0)");
   c.fillStyle = g;
   c.fillRect(0, 0, 256, 256);
   return new THREE.CanvasTexture(cv);

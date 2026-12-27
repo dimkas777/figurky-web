@@ -7,7 +7,7 @@ import { eur } from "@/lib/pricing";
 import { actions, useStore } from "@/lib/store";
 
 const Doc = ({ title, children }: { title: string; children: ReactNode }) => (
-  <><PageHead title={title} /><div className="wrap prose-sk"><p className="border-l-4 border-berry pl-4 font-semibold">Návrh textu. Pred spustením ho musí skontrolovať právnik a doplniť údaje v hranatých zátvorkách.</p>{children}</div></>
+  <><PageHead title={title} /><div className="wrap prose-sk"><p className="rounded-2xl bg-ice px-5 py-4 font-semibold">Návrh textu. Pred spustením ho musí skontrolovať právnik a doplniť údaje v hranatých zátvorkách.</p>{children}</div></>
 );
 
 export function Podmienky() {
@@ -70,10 +70,10 @@ export function Odstupenie() {
     <>
       <PageHead title="Odstúpiť od zmluvy" lead="Vyplňte tri údaje a odstúpenie potvrďte. Dôvod uvádzať nemusíte." />
       <div className="wrap max-w-[44rem]! space-y-6">
-        <p className="border-l-4 border-pine pl-4">Pri figúrke vyrobenej na mieru právo odstúpiť bez dôvodu neplatí. Ak prišla poškodená, použite <Link to="/reklamacie" className="link">reklamáciu</Link>.</p>
+        <p className="rounded-2xl bg-ice px-5 py-4">Pri figúrke vyrobenej na mieru právo odstúpiť bez dôvodu neplatí. Ak prišla poškodená, použite <Link to="/reklamacie" className="link">reklamáciu</Link>.</p>
         {step === "form" && <form onSubmit={next} noValidate className="space-y-5">{f("name", "Meno a priezvisko")}{f("order", "Číslo objednávky")}{f("email", "E-mail na potvrdenie", "email")}<button className="btn btn-main">Pokračovať</button></form>}
-        {step === "confirm" && <div className="bg-blush p-8"><h2 className="h-md">Naozaj odstupujete od zmluvy?</h2><p className="mt-3">Objednávka {v.order}, {v.name}, potvrdenie na {v.email}.</p><div className="mt-6 flex flex-wrap gap-3"><button className="btn btn-main" onClick={() => { actions.addInquiry({ kind: "odstupenie", name: v.name, email: v.email, text: `Odstúpenie od zmluvy, objednávka ${v.order}` }); setAt(new Date().toLocaleString("sk-SK")); setStep("done"); }}>Potvrdiť odstúpenie od zmluvy</button><button className="btn btn-quiet" onClick={() => setStep("form")}>Späť</button></div></div>}
-        {step === "done" && <div role="status" className="bg-blush p-8"><h2 className="h-md">Odstúpenie sme zaznamenali</h2><p className="mt-3">Prijaté {at}, objednávka {v.order}. V ostrej verzii príde potvrdenie s týmto časom na {v.email}.</p></div>}
+        {step === "confirm" && <div className="card p-8"><h2 className="h-md">Naozaj odstupujete od zmluvy?</h2><p className="mt-3">Objednávka {v.order}, {v.name}, potvrdenie na {v.email}.</p><div className="mt-6 flex flex-wrap gap-3"><button className="btn btn-main" onClick={() => { actions.addInquiry({ kind: "odstupenie", name: v.name, email: v.email, text: `Odstúpenie od zmluvy, objednávka ${v.order}` }); setAt(new Date().toLocaleString("sk-SK")); setStep("done"); }}>Potvrdiť odstúpenie od zmluvy</button><button className="btn btn-quiet" onClick={() => setStep("form")}>Späť</button></div></div>}
+        {step === "done" && <div role="status" className="card p-8"><h2 className="h-md">Odstúpenie sme zaznamenali</h2><p className="mt-3">Prijaté {at}, objednávka {v.order}. V ostrej verzii príde potvrdenie s týmto časom na {v.email}.</p></div>}
       </div>
     </>
   );

@@ -20,7 +20,7 @@ const deps: Deps = {
     return data as string;
   },
   async get(id) {
-    const { data, error } = await db.from("generations").select("id, kind, parent, meshy_id, status, error").eq("id", id).maybeSingle();
+    const { data, error } = await db.from("generations").select("id, kind, parent, meshy_id, style, status, error").eq("id", id).maybeSingle();
     if (error) throw new Error(error.message);
     return data as Row | null;
   },

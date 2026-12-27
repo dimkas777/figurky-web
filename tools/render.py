@@ -19,7 +19,7 @@ with sync_playwright() as p:
         ims.append(im)
         if not draft: im.save(f"public/figurky/{n}.webp", quality=88, method=5)
     if draft:
-        W = sum(i.width for i in ims[:5]); sheet = Image.new("RGBA", (W, 1000), "#F3F4F1"); x = y = 0
+        W = sum(i.width for i in ims[:5]); sheet = Image.new("RGBA", (W, 1000), "#F6F7F9"); x = y = 0
         for i, im in enumerate(ims):
             if i == 5: x, y = 0, 500
             sheet.alpha_composite(im, (x, y)); x += im.width
@@ -30,6 +30,6 @@ with sync_playwright() as p:
         im = Image.open(io.BytesIO(base64.b64decode(pg.evaluate("shot('hero',800,1000,-0.32,true)").split(",")[1]))).convert("RGBA")
         im = im.crop((0, 0, 800, 890)); im.crop(im.getchannel("A").point(lambda a: 255 if a > 200 else 0).getbbox()).save("public/figurky/mierka.webp", quality=88)
         im = Image.open(io.BytesIO(base64.b64decode(pg.evaluate("shot('hero',2400,3000,-0.32)").split(",")[1]))).convert("RGBA")
-        bg = Image.new("RGBA", im.size, "#F2C9CF"); bg.alpha_composite(im); bg.convert("RGB").crop((560, 640, 1960, 1540)).save("public/figurky/detail.webp", quality=84)
-        im = Image.open("public/figurky/hero.webp").convert("RGBA"); bg = Image.new("RGBA", (1200, 630), "#F2C9CF"); im = im.resize((560, 700)); bg.alpha_composite(im, (600, 0), (0, 0, 560, 630)); bg.convert("RGB").save("public/og.jpg", quality=86)
+        bg = Image.new("RGBA", im.size, "#E2F5F9"); bg.alpha_composite(im); bg.convert("RGB").crop((560, 640, 1960, 1540)).save("public/figurky/detail.webp", quality=84)
+        im = Image.open("public/figurky/hero.webp").convert("RGBA"); bg = Image.new("RGBA", (1200, 630), "#E2F5F9"); im = im.resize((560, 700)); bg.alpha_composite(im, (600, 0), (0, 0, 560, 630)); bg.convert("RGB").save("public/og.jpg", quality=86)
     b.close()

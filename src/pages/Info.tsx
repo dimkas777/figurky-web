@@ -2,13 +2,13 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Scale from "@/components/Scale";
 import { Faqs, Field, PageHead, validEmail } from "@/components/bits";
-import { BRAND, SIZES, type SizeId } from "@/lib/config";
+import { BRAND, SIZES, filled, type SizeId } from "@/lib/config";
 import { FAQ, fig } from "@/lib/content";
 import { track } from "@/lib/analytics";
 import { eur, quote } from "@/lib/pricing";
 import { actions, useStore } from "@/lib/store";
 
-const GALLERY = [["svadba", "Eva a Marek", "Svadobný pár", "Svadba", "/svadba"], ["pes", "Bruno", "Pes so škvrnou na čele", "Zvieratá", "/zvierata"], ["kresba", "Bublák", "Postavička z detskej kresby", "Deti", "/deti"], ["rytier", "Sir Tomáš", "Rytier s korunou a mečom", "Hrdinovia", "/postavy"], ["dedko", "Dedko Jano", "Darček k sedemdesiatke", "Rodina", "/vytvorit"], ["macka", "Micka", "Sivá mačka s bielymi labkami", "Zvieratá", "/zvierata"], ["dievca", "Nela, 6 rokov", "Prvý školský deň", "Deti", "/deti"], ["maskot", "Stavbár", "Maskot stavebnej firmy", "Firmy", "/firmy"], ["hero", "Najlepší brat", "Kučery a okuliare", "Rodina", "/vytvorit"]];
+const GALLERY = [["svadba", "Eva a Marek", "Svadobný pár", "Svadba", "/svadba", "#e23b74"], ["pes", "Bruno", "Pes so škvrnou na čele", "Zvieratá", "/zvierata", "#f68a1e"], ["kresba", "Bublák", "Postavička z detskej kresby", "Deti", "/deti", "#27a567"], ["rytier", "Sir Tomáš", "Rytier s korunou a mečom", "Hrdinovia", "/postavy", "#964fd8"], ["dedko", "Dedko Jano", "Darček k sedemdesiatke", "Rodina", "/vytvorit", "#2b7bd6"], ["macka", "Micka", "Sivá mačka s bielymi labkami", "Zvieratá", "/zvierata", "#10b5cb"], ["dievca", "Nela, 6 rokov", "Prvý školský deň", "Deti", "/deti", "#f2b81f"], ["maskot", "Stavbár", "Maskot stavebnej firmy", "Firmy", "/firmy", "#f68a1e"], ["hero", "Najlepší brat", "Kučery a okuliare", "Rodina", "/vytvorit", "#10b5cb"]];
 
 export function Galeria() {
   const [f, setF] = useState("Všetko");
@@ -18,13 +18,13 @@ export function Galeria() {
     <>
       <PageHead title="Galéria ukážok" lead="Počítačové modely, na ktorých vidno štýl a farby. Mená sú vymyslené. Fotografie vytlačených kusov pribudnú po prvých objednávkach." />
       <div className="wrap">
-        <div role="radiogroup" aria-label="Téma" className="flex flex-wrap gap-x-6">{cats.map((c) => <button key={c} role="radio" aria-checked={f === c} onClick={() => setF(c)} className={`min-h-11 text-lg ${f === c ? "font-semibold underline decoration-2 underline-offset-8" : "hover:underline"}`}>{c}</button>)}</div>
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-0">
-          {list.map(([img, name, note, , to]) => (
-            <li key={img}><Link to={to} className="group block"><div className="flex h-56 items-end justify-center sm:h-80 md:h-[24rem]"><img src={fig(img)} alt={note} loading="lazy" className="-mb-2 max-h-full object-contain" /></div><div className="shelf relative bg-mist px-1 pt-3 md:px-4"><p className="font-display text-xl font-semibold group-hover:text-berry md:text-2xl">{name}</p><p className="text-moss">{note}</p></div></Link></li>
+        <div role="radiogroup" aria-label="Téma" className="flex flex-wrap justify-center gap-x-6">{cats.map((c) => <button key={c} role="radio" aria-checked={f === c} onClick={() => setF(c)} className={`min-h-11 text-lg ${f === c ? "font-semibold underline decoration-2 underline-offset-8" : "hover:underline"}`}>{c}</button>)}</div>
+        <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
+          {list.map(([img, name, note, , to, color]) => (
+            <li key={img}><Link to={to} className="tint block h-full overflow-hidden hover:shadow-lift" style={{ "--c": color } as React.CSSProperties}><img src={fig(img)} alt={note} loading="lazy" className="mx-auto h-52 object-contain pt-4 sm:h-72" /><div className="px-5 pt-3 pb-5"><p className="font-display text-xl font-extrabold md:text-2xl">{name}</p><p className="text-slate">{note}</p></div></Link></li>
           ))}
         </ul>
-        <Link to="/vytvorit" className="btn btn-main mt-14">Vytvoriť náhľad zadarmo</Link>
+        <Link to="/vytvorit" className="btn btn-main mx-auto mt-12 flex w-fit">Vytvoriť náhľad zadarmo</Link>
       </div>
     </>
   );
@@ -37,26 +37,26 @@ export function Cennik() {
   const [text, setText] = useState(true);
   const [fast, setFast] = useState(false);
   const q = quote(prices, { size, people: two && size !== "privesok" ? 2 : 1, baseText: text ? "x" : "", express: fast, delivery: "packeta", payment: "card" });
-  const row = (a: string, b: string, c?: string) => <tr key={a} className="border-t border-pine/30"><th scope="row" className="py-3 pr-4 text-left font-semibold">{a}{c && <span className="block font-normal text-moss">{c}</span>}</th><td className="py-3 text-right align-top font-semibold whitespace-nowrap">{b}</td></tr>;
+  const row = (a: string, b: string, c?: string) => <tr key={a} className="border-t border-navy/30"><th scope="row" className="py-3 pr-4 text-left font-semibold">{a}{c && <span className="block font-normal text-slate">{c}</span>}</th><td className="py-3 text-right align-top font-semibold whitespace-nowrap">{b}</td></tr>;
   return (
     <>
       <PageHead title="Koľko stojí figúrka" lead="Ceny sú s DPH a platia za jednu postavu vrátane farebnej tlače. Náhľad aj 3D model sú zadarmo." />
-      <section className="wrap" aria-label="Veľkosti"><Scale value={size} onChange={(s) => setSize(s)} /></section>
+      <section className="wrap" aria-label="Veľkosti"><div className="card p-4 pt-6 md:p-10"><Scale value={size} onChange={(s) => setSize(s)} /></div></section>
       <section className="wrap mt-16 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
         <div>
           <h2 className="h-md">Spočítajte si cenu</h2>
           <div className="mt-4 space-y-2">
-            {([["Druhá postava na podstavci", two, setTwo, size === "privesok"], ["Text na podstavci", text, setText, size === "privesok"], ["Prednostná výroba", fast, setFast, false]] as const).map(([t, v, set, off]) => <label key={t} className={`flex min-h-11 items-center gap-3 ${off ? "text-moss" : ""}`}><input type="checkbox" className="h-5 w-5 accent-berry" disabled={off} checked={v && !off} onChange={(e) => set(e.target.checked)} />{t}</label>)}
+            {([["Druhá postava na podstavci", two, setTwo, size === "privesok"], ["Text na podstavci", text, setText, size === "privesok"], ["Prednostná výroba", fast, setFast, false]] as const).map(([t, v, set, off]) => <label key={t} className={`flex min-h-11 items-center gap-3 ${off ? "text-slate" : ""}`}><input type="checkbox" className="h-5 w-5 accent-teal" disabled={off} checked={v && !off} onChange={(e) => set(e.target.checked)} />{t}</label>)}
           </div>
-          <p className="shelf mt-5 pt-4" aria-live="polite"><span className="block font-display text-5xl font-semibold tracking-tight">{eur(q.total)}</span><span className="text-moss">{SIZES.find((s) => s.id === size)!.name} figúrka s doručením na výdajné miesto</span></p>
+          <p className="shelf mt-5 pt-4" aria-live="polite"><span className="block font-display text-5xl font-black">{eur(q.total)}</span><span className="text-slate">{SIZES.find((s) => s.id === size)!.name} figúrka s doručením na výdajné miesto</span></p>
           <Link to={`/vytvorit?velkost=${size}`} className="btn btn-main mt-6">Vytvoriť náhľad zadarmo</Link>
         </div>
         <div className="space-y-10">
-          <table className="w-full"><caption className="h-md mb-3 text-left font-display font-semibold tracking-tight">Príplatky</caption><tbody>
+          <table className="w-full"><caption className="h-md mb-3 text-left font-display">Príplatky</caption><tbody>
             {row("Druhá postava", `+${prices.secondPct} %`, "z ceny zvolenej veľkosti")}{row("Text na podstavci", `+${eur(prices.baseText)}`, "meno, dátum alebo krátky odkaz")}{row("Prednostná výroba", `+${eur(prices.express)}`)}{row("Tri a viac postáv, séria od 10 kusov", "na mieru")}
           </tbody></table>
-          <table className="w-full"><caption className="h-md mb-3 text-left font-display font-semibold tracking-tight">Doprava a platba</caption><tbody>
-            {row("Výdajné miesto Packeta", eur(prices.packeta), `zadarmo od ${eur(prices.freeFrom)}`)}{row("Kuriér na adresu", eur(prices.courier))}{row("Osobný odber", "zadarmo", BRAND.pickup)}{row("Dobierka", `+${eur(prices.cod)}`, `pri tovare do ${eur(prices.codMax)}`)}
+          <table className="w-full"><caption className="h-md mb-3 text-left font-display">Doprava a platba</caption><tbody>
+            {row("Výdajné miesto Packeta", eur(prices.packeta), `zadarmo od ${eur(prices.freeFrom)}`)}{row("Kuriér na adresu", eur(prices.courier))}{row("Osobný odber", "zadarmo", filled(BRAND.pickup) ? BRAND.pickup : "adresu doplníme")}{row("Dobierka", `+${eur(prices.cod)}`, `pri tovare do ${eur(prices.codMax)}`)}
           </tbody></table>
         </div>
       </section>
@@ -93,7 +93,7 @@ export function Kontakt() {
       <PageHead title={firma ? "Dopyt pre firmu" : "Napíšte nám"} lead={firma ? "Popíšte maskota alebo darček. Ozveme sa s cenou a termínom." : "Kresba, tri postavy alebo netradičné zviera. Pozrie sa na to človek."} />
       <div className="wrap grid gap-14 lg:grid-cols-[1.4fr_1fr]">
         {sent ? (
-          <div role="status" className="bg-blush p-8 md:p-12"><h2 className="h-md">Správa je uložená</h2><p className="mt-3 max-w-[48ch]">V skúšobnej verzii ju nájdete v administrácii, e-mail sa neposiela. V ostrej verzii príde vám aj nám.</p><button className="btn btn-quiet mt-6" onClick={() => { setSent(false); setV({ ...v, text: "" }); }}>Napísať ďalšiu</button></div>
+          <div role="status" className="card p-8 md:p-12"><h2 className="h-md">Správa je uložená</h2><p className="mt-3 max-w-[48ch]">V skúšobnej verzii ju nájdete v administrácii, e-mail sa neposiela. V ostrej verzii príde vám aj nám.</p><button className="btn btn-quiet mt-6" onClick={() => { setSent(false); setV({ ...v, text: "" }); }}>Napísať ďalšiu</button></div>
         ) : (
           <form onSubmit={submit} noValidate className="space-y-5">
             <div role="radiogroup" aria-label="Typ správy" className="grid grid-cols-2 gap-3">{[[false, "Som zákazník"], [true, "Píšem za firmu"]].map(([b, t]) => <button key={String(t)} type="button" role="radio" aria-checked={firma === b} className="choice font-semibold" onClick={() => setFirma(b as boolean)}>{t}</button>)}</div>
@@ -106,7 +106,10 @@ export function Kontakt() {
             <button className="btn btn-main w-full sm:w-auto">{firma ? "Poslať dopyt" : "Poslať správu"}</button>
           </form>
         )}
-        <address className="space-y-5 not-italic"><p><span className="block font-semibold">Telefón</span>{BRAND.phone}</p><p><span className="block font-semibold">E-mail</span>{BRAND.email}</p><p><span className="block font-semibold">Osobný odber</span>{BRAND.pickup}</p><p><span className="block font-semibold">Prevádzkovateľ</span>{BRAND.company}, {BRAND.address}, IČO {BRAND.ico}</p></address>
+        <address className="space-y-5 not-italic">
+          {([["Telefón", BRAND.phone], ["E-mail", BRAND.email], ["Osobný odber", BRAND.pickup]] as const).filter(([, v]) => filled(v)).map(([t, v]) => <p key={t}><span className="block font-semibold">{t}</span>{v}</p>)}
+          <p><span className="block font-semibold">Kto figúrky vyrába</span>{BRAND.name}, <a className="link" href="https://www.techlabkids.sk">techlabkids.sk</a></p>
+        </address>
       </div>
     </>
   );

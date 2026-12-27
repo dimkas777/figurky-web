@@ -75,7 +75,7 @@ export async function createModel(s: Sketch, email: string, onProgress: (p: numb
   await wait(job, onProgress);
   return { figures: [], baseText: "", glb: fileUrl(job) };
 }
-export interface Hints { subject: "person" | "couple" | "dog" | "cat"; hairStyle: HairStyle; glasses: boolean; beard: boolean; skirt: boolean }
+export interface Hints { subject: "person" | "couple" | "dog" | "cat"; hairStyle: HairStyle; glasses: boolean; beard: boolean; skirt: boolean; style: "cute" | "real"; adult: boolean }
 export interface PhotoInfo { url: string; warnings: string[]; palette: Palette | null }
 interface Palette { hair: string; skin: string; top: string; bottom: string }
 
@@ -153,7 +153,7 @@ const SAMPLE: Palette[] = [
 export async function createSketch(photo: PhotoInfo | null, h: Hints, attempt: number, onProgress: (p: number) => void): Promise<Sketch> {
   if (LIVE) {
     if (!photo) throw new GeneratorError("Najprv vyberte fotku.");
-    const { job } = await call({ body: { action: "sketch", image: await shrink(photo.url) } });
+    const { job } = await call({ body: { action: "sketch", image: await shrink(photo.url), style: h.style, adult: h.adult } });
     await wait(job, onProgress);
     return { spec: { figures: [], baseText: "" }, image: fileUrl(job), job };
   }

@@ -412,7 +412,7 @@ function labelTexture(text: string, bg: string, ink: string) {
   c.fillRect(0, 0, 1024, 128);
   c.fillStyle = ink;
   let size = 84;
-  const font = () => (c.font = `700 ${size}px "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif`);
+  const font = () => (c.font = `800 ${size}px "Nunito Variable", sans-serif`);
   font();
   while (c.measureText(text).width > 940 && size > 30) { size -= 4; font(); }
   c.textAlign = "center";
@@ -447,7 +447,7 @@ export function buildScene(s: SceneSpec, model?: THREE.Object3D): THREE.Group {
   });
   if (s.baseText !== undefined) {
     root.children.forEach((c) => (c.position.y = BASE_H));
-    const color = s.baseColor ?? "#1f3b34";
+    const color = s.baseColor ?? "#16213a";
     const R = n > 1 ? 0.98 : 0.74;
     const sx = n > 1 ? 1.22 : 1;
     const geo = new THREE.LatheGeometry([[0, 0], [R, 0], [R + 0.02, 0.02], [R + 0.02, BASE_H - 0.03], [R, BASE_H - 0.005], [R - 0.02, BASE_H], [0, BASE_H]].map((p) => new THREE.Vector2(...(p as [number, number]))), 96);

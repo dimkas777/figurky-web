@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Figure3D from "@/components/Figure3D";
-import { Field, sk, validEmail } from "@/components/bits";
-import { BRAND, FREE_SKETCHES, SIZES, type SizeId } from "@/lib/config";
+import { Field, validEmail } from "@/components/bits";
+import { BRAND, FREE_SKETCHES, filled, SIZES, type SizeId } from "@/lib/config";
 import { track } from "@/lib/analytics";
 import { GeneratorError, LIVE, createModel, createSketch, readPhoto, type Hints, type PhotoInfo, type Sketch as Raw } from "@/lib/generator";
 import { addWorkdays, eur, longDate, quote, type Delivery, type OrderOptions, type Payment } from "@/lib/pricing";
@@ -27,7 +27,7 @@ export default function Vytvorit() {
   const [genError, setGenError] = useState("");
   const [email, setEmail] = useState("");
   const [model, setModel] = useState<SceneSpec | null>(null);
-  const [hints, setHints] = useState<Hints>({ subject: (["couple", "dog", "cat"].includes(q.get("typ") ?? "") ? q.get("typ") : "person") as Hints["subject"], hairStyle: "short", glasses: false, beard: false, skirt: false });
+  const [hints, setHints] = useState<Hints>({ subject: (["couple", "dog", "cat"].includes(q.get("typ") ?? "") ? q.get("typ") : "person") as Hints["subject"], hairStyle: "short", glasses: false, beard: false, skirt: false, style: "cute", adult: false });
   const [opt, setOpt] = useState<OrderOptions>({ size: (SIZES.some((s) => s.id === q.get("velkost")) ? q.get("velkost") : "m") as SizeId, people: 1, baseText: "", express: false, delivery: "packeta", payment: "card" });
   const stage = useRef<FigureStage | null>(null);
   const models = useRef(new Map<number, SceneSpec>());
@@ -83,13 +83,13 @@ export default function Vytvorit() {
     <div className="wrap pt-6 pb-8 md:pt-10">
       <ol className="flex gap-x-6 gap-y-1 overflow-x-auto text-sm sm:text-base" aria-label="Postup">
         {STEPS.map((t, i) => (
-          <li key={t} aria-current={i === step ? "step" : undefined} className={`shrink-0 border-t-3 pt-2 sm:flex-1 ${i <= step ? "border-berry font-semibold" : "border-plaster text-moss"}`}>
+          <li key={t} aria-current={i === step ? "step" : undefined} className={`shrink-0 border-t-4 pt-2 sm:flex-1 ${i <= step ? "border-cyan font-semibold" : "border-line text-slate"}`}>
             {i < step && !(i === 1 && sketches.length === 0) ? <button className="min-h-8 underline underline-offset-4" onClick={() => setStep(i as Step)}>{t}</button> : <span className="inline-block min-h-8">{t}</span>}
           </li>
         ))}
       </ol>
       <h1 ref={head} tabIndex={-1} className="h-lg mt-8 max-w-[20ch] outline-none">
-        {["Nahrajte fotku", "Toto je návrh vašej figúrky", "Pozrite si model dookola", "Kam ju máme poslať?"][step]}
+        {["Nahrajte fotku", "Toto je návrh vašej figúrky", "Otočte si figúrku dookola", "Kam ju máme poslať?"][step]}
       </h1>
       {step === 0 && <PhotoStep {...{ photo, setPhoto, hints, setHints, busy, progress, left, genError }} onGo={generate} hasSketch={sketches.length > 0} onBack={() => setStep(1)} />}
       {step === 1 && <SketchStep {...{ sketches, sel, setSel, busy, progress, left, genError, email }} hasPhoto={!!photo} onMore={generate} onPhoto={() => setStep(0)} onNext={toModel} />}
@@ -136,13 +136,14 @@ function PhotoStep({ photo, setPhoto, hints, setHints, busy, progress, left, gen
     setErr("");
     try { setPhoto(await readPhoto(f)); setDemo(false); track("photo_upload"); } catch (e) { setErr((e as Error).message); }
   };
-  const ready = demo || (!!photo && rights && (!child || parent));
+  const real = LIVE && hints.style === "real";
+  const ready = demo || (!!photo && rights && (real ? hints.adult && !child : !child || parent));
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
       <div>
         <input ref={input} id="foto" type="file" accept="image/*" className="sr-only" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
         <label htmlFor="foto" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}
-          className={`relative flex min-h-[22rem] flex-col items-center justify-center overflow-hidden p-8 text-center has-focus-visible:outline-3 md:min-h-[27rem] ${over ? "bg-[#ebb4bd]" : "bg-blush"}`}>
+          className={`relative flex min-h-[22rem] flex-col items-center justify-center overflow-hidden rounded-[2rem] border-2 border-dashed border-cyan/60 p-8 text-center has-focus-visible:outline-3 md:min-h-[27rem] ${over ? "bg-[#b8ecf4]" : "bg-ice"}`}>
           {photo ? <img src={photo.url} alt="Vaša fotka" className="absolute inset-0 h-full w-full object-contain" /> : (
             <>
               <svg viewBox="0 0 64 64" className="h-16 w-16" aria-hidden fill="none" stroke="currentColor" strokeWidth="3"><rect x="7" y="15" width="50" height="38" rx="5" /><path d="M22 15l4-7h12l4 7" /><circle cx="32" cy="34" r="11" /></svg>
@@ -152,22 +153,22 @@ function PhotoStep({ photo, setPhoto, hints, setHints, busy, progress, left, gen
           )}
         </label>
         {photo && <p className="mt-3 flex gap-6"><label htmlFor="foto" className="link py-2">Vybrať inú fotku</label><button className="link py-2" onClick={() => setPhoto(null)}>Odstrániť</button></p>}
-        <div role="alert">{err && <p className="mt-4 font-semibold text-berry">{err}</p>}</div>
-        {photo?.warnings.map((w) => <p key={w} className="mt-3 border-l-4 border-berry pl-3">{w}</p>)}
+        <div role="alert">{err && <p className="mt-4 font-semibold text-danger">{err}</p>}</div>
+        {photo?.warnings.map((w) => <p key={w} className="mt-3 rounded-2xl bg-[#fff4e5] px-4 py-3">{w}</p>)}
         {!photo && !LIVE && <p className="mt-4">Nemáte fotku poruke? <button className="link min-h-11" aria-pressed={demo} onClick={() => { setDemo(true); setErr(""); }}>Vyskúšajte to s ukážkovou postavičkou</button>{demo && <span className="font-semibold">. Vybraté, pokračujte nižšie.</span>}</p>}
       </div>
 
       <div className="space-y-8">
         <fieldset>
-          <legend className="h-md font-display font-semibold tracking-tight">Kto je na fotke?</legend>
+          <legend className="h-md font-display">Kto je na fotke?</legend>
           <div className="mt-3 grid grid-cols-2 gap-3" role="radiogroup">
             {SUBJECTS.map(([v, t]) => <button key={v} type="button" role="radio" aria-checked={hints.subject === v} className="choice font-semibold" onClick={() => setHints({ ...hints, subject: v })}>{t}</button>)}
           </div>
-          <p className="mt-3 text-moss">Kresbu, iné zviera alebo viac ľudí nám <Link to="/kontakt" className="link">pošlite cez kontakt</Link>.</p>
+          <p className="mt-3 text-slate">Kresbu, iné zviera alebo viac ľudí nám <Link to="/kontakt" className="link">pošlite cez kontakt</Link>.</p>
         </fieldset>
         {human && !LIVE && (
           <fieldset>
-            <legend className="h-md font-display font-semibold tracking-tight">Čo si máme všimnúť?</legend>
+            <legend className="h-md font-display">Čo si máme všimnúť?</legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Field id="ucet" label="Vlasy">
                 <select id="ucet" className="field" value={hints.hairStyle} onChange={(e) => setHints({ ...hints, hairStyle: e.target.value as Hints["hairStyle"] })}>
@@ -180,20 +181,31 @@ function PhotoStep({ photo, setPhoto, hints, setHints, busy, progress, left, gen
             </div>
           </fieldset>
         )}
+        {LIVE && (
+          <fieldset>
+            <legend className="h-md font-display">Aký štýl chcete?</legend>
+            <div role="radiogroup" className="mt-3 grid gap-3 sm:grid-cols-2">
+              {([["cute", "Roztomilá", "Veľká hlava, zjednodušená tvár. Pre dospelých aj deti."], ["real", "Realistická", "Bežné proporcie, tvár podľa fotky. Len pre dospelých."]] as const).map(([v, t, d]) => (
+                <button key={v} type="button" role="radio" aria-checked={hints.style === v} disabled={v === "real" && child} className="choice disabled:bg-line disabled:text-slate" onClick={() => setHints({ ...hints, style: v })}><span className="block font-bold">{t}</span><span className="text-sm text-slate">{d}</span></button>
+              ))}
+            </div>
+            {real && <div className="mt-3"><Check checked={hints.adult} onChange={(v) => setHints({ ...hints, adult: v })}>Človek na fotke má 18 rokov alebo viac</Check></div>}
+          </fieldset>
+        )}
         {photo && (
           <div className="space-y-2">
             <Check checked={rights} onChange={setRights}>Fotka je moja alebo mám súhlas človeka, ktorý je na nej. Súhlasím s jej použitím na prípravu modelu podľa <Link className="link" to="/sukromie">ochrany súkromia</Link>.</Check>
-            {human && <Check checked={child} onChange={setChild}>Na fotke je dieťa</Check>}
-            {human && child && <Check checked={parent} onChange={setParent}>Som rodič dieťaťa alebo mám súhlas rodiča</Check>}
+            {human && !real && <Check checked={child} onChange={setChild}>Na fotke je dieťa</Check>}
+            {human && !real && child && <Check checked={parent} onChange={setParent}>Som rodič dieťaťa alebo mám súhlas rodiča</Check>}
           </div>
         )}
         <div>
           <Generate disabled={!ready || left <= 0} busy={busy} onClick={onGo} label="Vytvoriť náhľad zadarmo" />
-          <p className="mt-3 text-moss" aria-live="polite">
-            {busy ? (LIVE ? `Pripravujeme náhľad${progress ? `, hotových ${progress} %` : ""}. Nechajte stránku otvorenú.` : "Pripravujeme náhľad, trvá to pár sekúnd.") : left <= 0 ? "Dnešné náhľady ste už použili. Ďalšie budú zajtra." : !ready ? (photo ? (child && rights ? "Ešte potvrďte súhlas rodiča." : "Ešte potvrďte súhlas s použitím fotky.") : "Najprv vyberte fotku.") : `Dnes máte ešte ${left} z ${FREE_SKETCHES} náhľadov zadarmo.`}
+          <p className="mt-3 text-slate" aria-live="polite">
+            {busy ? (LIVE ? `Pripravujeme náhľad${progress ? `, hotových ${progress} %` : ""}. Nechajte stránku otvorenú.` : "Pripravujeme náhľad, trvá to pár sekúnd.") : left <= 0 ? "Dnešné náhľady ste už použili. Ďalšie budú zajtra." : !ready ? (photo ? (rights && real ? "Ešte potvrďte, že je na fotke dospelý človek." : child && rights ? "Ešte potvrďte súhlas rodiča." : "Ešte potvrďte súhlas s použitím fotky.") : "Najprv vyberte fotku.") : `Dnes máte ešte ${left} z ${FREE_SKETCHES} náhľadov zadarmo.`}
           </p>
           {hasSketch && <button className="link mt-2 min-h-11" onClick={onBack}>Späť na hotové náhľady</button>}
-          {genError && <p role="alert" className="mt-3 font-semibold text-berry">{genError}</p>}
+          {genError && <p role="alert" className="mt-3 font-semibold text-danger">{genError}</p>}
         </div>
       </div>
     </div>
@@ -205,7 +217,7 @@ function Generate({ disabled, busy, onClick, label, quiet }: { disabled: boolean
 }
 
 function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
-  return <label className="flex min-h-9 items-start gap-3 py-1"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-berry" checked={checked} onChange={(e) => onChange(e.target.checked)} /><span>{children}</span></label>;
+  return <label className="flex min-h-9 items-start gap-3 py-1"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-teal" checked={checked} onChange={(e) => onChange(e.target.checked)} /><span>{children}</span></label>;
 }
 
 /* 2. Náhľad */
@@ -222,30 +234,30 @@ function SketchStep({ sketches, sel, setSel, busy, progress, left, genError, ema
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
       <div>
-        <div className="bg-blush"><img src={sketches[sel].image} alt={`Náhľad ${sel + 1}`} className="mx-auto h-[24rem] object-contain md:h-[33rem]" /></div>
+        <div className="overflow-hidden rounded-[2rem] bg-ice"><img src={sketches[sel].image} alt={`Náhľad ${sel + 1}`} className="mx-auto h-[24rem] object-contain md:h-[33rem]" /></div>
         {sketches.length > 1 && (
           <div role="radiogroup" aria-label="Náhľady" className="mt-3 flex gap-3">
-            {sketches.map((s, i) => <button key={i} role="radio" aria-checked={i === sel} aria-label={`Náhľad ${i + 1}`} onClick={() => setSel(i)} className={`h-24 w-20 bg-blush ${i === sel ? "ring-3 ring-pine" : "opacity-75 hover:opacity-100"}`}><img src={s.image} alt="" className="h-full w-full object-contain" /></button>)}
+            {sketches.map((s, i) => <button key={i} role="radio" aria-checked={i === sel} aria-label={`Náhľad ${i + 1}`} onClick={() => setSel(i)} className={`h-24 w-20 overflow-hidden rounded-2xl bg-ice ${i === sel ? "ring-3 ring-navy" : "opacity-75 hover:opacity-100"}`}><img src={s.image} alt="" className="h-full w-full object-contain" /></button>)}
           </div>
         )}
       </div>
       <div className="space-y-9">
-        {!LIVE && <p className="border-l-4 border-pine pl-4">{hasPhoto ? "V skúšobnej verzii preberáme z fotky len farby. Podobu tváre doplní generátor po ostrom spustení." : "Toto je ukážková postavička. S vlastnou fotkou prevezme vaše farby."}</p>}
+        {!LIVE && <p className="rounded-2xl bg-ice px-5 py-4">{hasPhoto ? "V skúšobnej verzii preberáme z fotky len farby. Podobu tváre doplní generátor po ostrom spustení." : "Toto je ukážková postavička. S vlastnou fotkou prevezme vaše farby."}</p>}
         <form onSubmit={submit} noValidate>
-          <h2 className="h-md">Páči sa vám? Spravíme z nej 3D model</h2>
-          <p className="mt-2 mb-5">Model si otočíte zo všetkých strán.{" "}{LIVE ? "E-mail zatiaľ len uložíme k modelu, správy ešte neposielame." : "V ostrej verzii naň pošleme odkaz e-mailom, aby ste sa k nemu mohli vrátiť."}</p>
+          <h2 className="h-md">Páči sa vám? Otočte si ju v 3D</h2>
+          <p className="mt-2 mb-5">Z obrázka pripravíme 3D model, ktorý si otočíte zo všetkých strán. Trvá to asi dve minúty.{" "}{LIVE ? "E-mail zatiaľ len uložíme k modelu, správy ešte neposielame." : "V ostrej verzii naň pošleme odkaz e-mailom, aby ste sa k nemu mohli vrátiť."}</p>
           <Field id="mail" label="E-mail" error={err}><input id="mail" type="email" autoComplete="email" inputMode="email" className="field" value={mail} aria-invalid={!!err} aria-describedby={err ? "mail-err" : undefined} onChange={(e) => { setMail(e.target.value); setErr(""); }} /></Field>
           <button className="btn btn-main mt-4 w-full sm:w-auto" disabled={busy}>{busy ? "Pripravujeme…" : "Vytvoriť 3D model"}</button>
           <p role="status" className="mt-3">{busy && LIVE && `Hotových ${progress} %. Model môže trvať niekoľko minút, nechajte stránku otvorenú.`}</p>
         </form>
-        <div className="border-t border-pine/30 pt-6">
+        <div className="border-t border-navy/30 pt-6">
           <h2 className="h-md">Nesedí to?</h2>
           <div className="mt-4 flex flex-wrap gap-3">
             <Generate quiet disabled={left <= 0} busy={busy} onClick={onMore} label="Skúsiť iný variant" />
-            <button className="btn btn-quiet" onClick={onPhoto}>{LIVE ? "Zmeniť fotku" : "Zmeniť fotku alebo účes"}</button>
+            <button className="btn btn-quiet" onClick={onPhoto}>{LIVE ? "Zmeniť štýl alebo fotku" : "Zmeniť fotku alebo účes"}</button>
           </div>
-          <p className="mt-3 text-moss" aria-live="polite">{left > 0 ? `Dnes ostáva ${left} z ${FREE_SKETCHES} náhľadov.` : "Dnešné náhľady ste použili. Ďalšie budú zajtra."}</p>
-          {genError && <p role="alert" className="mt-3 font-semibold text-berry">{genError}</p>}
+          <p className="mt-3 text-slate" aria-live="polite">{left > 0 ? `Dnes ostáva ${left} z ${FREE_SKETCHES} náhľadov.` : "Dnešné náhľady ste použili. Ďalšie budú zajtra."}</p>
+          {genError && <p role="alert" className="mt-3 font-semibold text-danger">{genError}</p>}
         </div>
       </div>
     </div>
@@ -266,18 +278,18 @@ function ModelStep({ model, setModel, opt, setOpt, onStage, onNext }: { model: S
   const parts: [keyof FigureSpec, string][] = !f ? [] : f.kind === "person" ? [["hair", "Vlasy"], ["top", f.outfit === "dress" ? "Šaty" : "Tričko"], ...(f.outfit === "dress" ? [] : [["bottom", "Nohavice"] as [keyof FigureSpec, string]])] : [["top", "Srsť"], ["accent", "Škvrny"]];
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-      <div className="lg:sticky lg:top-6 lg:self-start">
-        <Figure3D spec={spec} print label="Model vašej figúrky" className="h-[25rem] bg-blush md:h-[36rem]" onReady={(s) => { onStage(s); track("model_ready"); }} onPrinted={() => setDone(true)} />
-        <p className="mt-3 text-moss" aria-live="polite">{done ? "Otočíte ju ťahaním po obrázku." : "Takto bude rásť pri tlači, vrstvu po vrstve."}</p>
+      <div className="lg:sticky lg:top-24 lg:self-start">
+        <Figure3D spec={spec} print label="Model vašej figúrky" className="h-[25rem] overflow-hidden rounded-[2rem] bg-[linear-gradient(160deg,#cdf0f6,#eefafc)] md:h-[36rem]" onReady={(s) => { onStage(s); track("model_ready"); }} onPrinted={() => setDone(true)} />
+        <p className="mt-3 text-slate" aria-live="polite">{done ? "Otočíte ju ťahaním po obrázku." : "Takto bude rásť pri tlači, vrstvu po vrstve."}</p>
       </div>
       <div className="space-y-9">
         <fieldset>
-          <legend className="h-md font-display font-semibold tracking-tight">{sk("Veľkosť")}</legend>
+          <legend className="h-md font-display">{"Veľkosť"}</legend>
           <div role="radiogroup" className="mt-3 grid gap-3 sm:grid-cols-2">
             {SIZES.filter((s) => !(s.id === "privesok" && opt.people === 2)).map((s) => (
               <button key={s.id} type="button" role="radio" aria-checked={opt.size === s.id} className="choice" onClick={() => setOpt({ ...opt, size: s.id })}>
                 <span className="flex justify-between font-semibold"><span>{s.name}, {s.cm} cm</span><span>{eur(prices[s.id])}</span></span>
-                <span className="text-sm text-moss">{s.note}</span>
+                <span className="text-sm text-slate">{s.note}</span>
               </button>
             ))}
           </div>
@@ -288,20 +300,20 @@ function ModelStep({ model, setModel, opt, setOpt, onStage, onNext }: { model: S
           </Field>
         )}
         {f && <fieldset>
-          <legend className="h-md font-display font-semibold tracking-tight">Doladiť farby</legend>
+          <legend className="h-md font-display">Doladiť farby</legend>
           {model.figures.length > 1 && <div role="radiogroup" aria-label="Postava" className="mt-2 flex gap-5">{model.figures.map((_, i) => <button key={i} type="button" role="radio" aria-checked={who === i} onClick={() => setWho(i)} className={`min-h-11 ${who === i ? "font-semibold underline decoration-2 underline-offset-6" : ""}`}>{i === 0 ? "Ľavá postava" : "Pravá postava"}</button>)}</div>}
           <div className="mt-2 space-y-1">
             {parts.map(([k, t]) => (
               <div key={k} role="radiogroup" aria-label={t} className="flex flex-wrap items-center">
                 <span className="w-full pt-1 sm:w-24 sm:pt-0">{t}</span>
-                {PALETTE.map((c) => <button key={c} type="button" role="radio" aria-checked={f[k] === c} aria-label={`${t}: ${c}`} onClick={() => patch({ [k]: c })} className="grid h-10 w-8 place-items-center sm:w-9"><span className={`block h-6 w-6 rounded-full shadow-[inset_0_0_0_1px_rgb(31_59_52/.25)] ${f[k] === c ? "ring-2 ring-pine ring-offset-2 ring-offset-mist" : ""}`} style={{ background: c }} /></button>)}
+                {PALETTE.map((c) => <button key={c} type="button" role="radio" aria-checked={f[k] === c} aria-label={`${t}: ${c}`} onClick={() => patch({ [k]: c })} className="grid h-10 w-8 place-items-center sm:w-9"><span className={`block h-6 w-6 rounded-full shadow-[inset_0_0_0_1px_rgb(15_23_41/.25)] ${f[k] === c ? "ring-2 ring-navy ring-offset-2 ring-offset-paper" : ""}`} style={{ background: c }} /></button>)}
               </div>
             ))}
           </div>
         </fieldset>}
         <Check checked={opt.express} onChange={(v) => setOpt({ ...opt, express: v })}>Prednostná výroba (+{eur(prices.express)}). Figúrku tlačíme pred ostatnými objednávkami.</Check>
         <div className="shelf flex flex-wrap items-center justify-between gap-4 pt-5">
-          <p><span className="block font-display text-4xl font-semibold tracking-tight">{eur(q.goods)}</span><span className="text-moss">s DPH, bez dopravy</span></p>
+          <p><span className="block font-display text-4xl font-black tracking-tight">{eur(q.goods)}</span><span className="text-slate">s DPH, bez dopravy</span></p>
           <button className="btn btn-main w-full sm:w-auto" onClick={onNext}>Model sa mi páči, objednať</button>
         </div>
       </div>
@@ -339,15 +351,15 @@ function Checkout({ opt, setOpt, email, image, text, onDone }: { opt: OrderOptio
     setErrs(er);
     const first = Object.keys(er)[0];
     if (first) { document.getElementById(first)?.focus(); return; }
-    const address = opt.delivery === "packeta" ? `Packeta: ${v.point}` : opt.delivery === "courier" ? `${v.street}, ${v.zip} ${v.city}` : `Osobný odber: ${BRAND.pickup}`;
+    const address = opt.delivery === "packeta" ? `Packeta: ${v.point}` : opt.delivery === "courier" ? `${v.street}, ${v.zip} ${v.city}` : "Osobný odber";
     onDone({ name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), address }, v.note.trim());
   };
   const inp = (k: keyof typeof v, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <Field id={k} label={label} error={errs[k]}><input id={k} className="field" value={v[k]} aria-invalid={!!errs[k]} aria-describedby={errs[k] ? `${k}-err` : undefined} onChange={(e) => { setV({ ...v, [k]: e.target.value }); if (errs[k]) setErrs({ ...errs, [k]: "" }); }} {...extra} /></Field>
   );
   const radio = <T extends string>(name: "delivery" | "payment", val: T, title: string, note: string, price?: string, off?: boolean) => (
-    <button type="button" role="radio" aria-checked={opt[name] === val} disabled={off} className="choice disabled:bg-plaster disabled:text-moss" onClick={() => setOpt({ ...opt, [name]: val as Delivery & Payment })}>
-      <span className="flex justify-between gap-4 font-semibold"><span>{title}</span><span className="shrink-0">{price}</span></span><span className="text-sm text-moss">{note}</span>
+    <button type="button" role="radio" aria-checked={opt[name] === val} disabled={off} className="choice disabled:bg-line disabled:text-slate" onClick={() => setOpt({ ...opt, [name]: val as Delivery & Payment })}>
+      <span className="flex justify-between gap-4 font-semibold"><span>{title}</span><span className="shrink-0">{price}</span></span><span className="text-sm text-slate">{note}</span>
     </button>
   );
   const pk = q.goods >= prices.freeFrom ? "Zadarmo" : eur(prices.packeta);
@@ -356,23 +368,23 @@ function Checkout({ opt, setOpt, email, image, text, onDone }: { opt: OrderOptio
     <form onSubmit={submit} noValidate className="mt-8 grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
       <div className="space-y-10">
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="h-md mb-3 font-display font-semibold tracking-tight">Kontakt</legend>
+          <legend className="h-md mb-3 font-display">Kontakt</legend>
           <div className="sm:col-span-2">{inp("name", "Meno a priezvisko", { autoComplete: "name" })}</div>
           {inp("email", "E-mail", { type: "email", autoComplete: "email" })}
           {inp("phone", "Telefón", { type: "tel", autoComplete: "tel" })}
         </fieldset>
         <fieldset>
-          <legend className="h-md font-display font-semibold tracking-tight">Doprava</legend>
+          <legend className="h-md font-display">Doprava</legend>
           <div role="radiogroup" className="mt-3 grid gap-3">
             {radio("delivery", "packeta", "Výdajné miesto Packeta", "Príde správa, keď bude balík pripravený", pk)}
             {radio("delivery", "courier", "Kuriér na adresu", "Doručenie v pracovný deň", eur(prices.courier))}
-            {radio("delivery", "pickup", "Osobný odber", BRAND.pickup, "Zadarmo")}
+            {radio("delivery", "pickup", "Osobný odber", filled(BRAND.pickup) ? BRAND.pickup : "Adresu doplníme", "Zadarmo")}
           </div>
           {opt.delivery === "packeta" && <div className="mt-4"><Field id="point" label="Výdajné miesto" error={errs.point} hint="Ukážkový zoznam. V ostrej verzii sa otvorí mapa Packety."><select id="point" className="field" value={v.point} aria-invalid={!!errs.point} onChange={(e) => { setV({ ...v, point: e.target.value }); setErrs({ ...errs, point: "" }); }}><option value="">Vyberte miesto</option>{POINTS.map((p) => <option key={p}>{p}</option>)}</select></Field></div>}
           {opt.delivery === "courier" && <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_8rem]"><div className="sm:col-span-2">{inp("street", "Ulica a číslo", { autoComplete: "street-address" })}</div>{inp("city", "Mesto", { autoComplete: "address-level2" })}{inp("zip", "PSČ", { autoComplete: "postal-code", inputMode: "numeric" })}</div>}
         </fieldset>
         <fieldset>
-          <legend className="h-md font-display font-semibold tracking-tight">Platba</legend>
+          <legend className="h-md font-display">Platba</legend>
           <div role="radiogroup" className="mt-3 grid gap-3">
             {radio("payment", "card", "Karta, Apple Pay alebo Google Pay", "Do výroby ide hneď po zaplatení")}
             {radio("payment", "transfer", "Bankový prevod", "Tlačíme po pripísaní platby, QR kód pošleme e-mailom")}
@@ -382,22 +394,22 @@ function Checkout({ opt, setOpt, email, image, text, onDone }: { opt: OrderOptio
         <Field id="note" label="Poznámka (nepovinné)" hint="Oblečenie, škvrny na chrbte alebo dátum, dokedy ju potrebujete."><textarea id="note" rows={3} className="field" value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} /></Field>
       </div>
 
-      <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Súhrn objednávky">
-        <div className="bg-blush"><img src={image} alt="Vaša figúrka" className="mx-auto h-56" /></div>
-        <div className="shelf pt-4">
-          <p className="font-display text-xl font-semibold">{sk(SIZES.find((s) => s.id === opt.size)!.name)}, {SIZES.find((s) => s.id === opt.size)!.cm} cm{text && opt.size !== "privesok" ? `, „${text}“` : ""}</p>
+      <aside className="card h-fit overflow-hidden lg:sticky lg:top-24" aria-label="Súhrn objednávky">
+        <div className="bg-ice"><img src={image} alt="Vaša figúrka" className="mx-auto h-56" /></div>
+        <div className="p-6">
+          <p className="font-display text-xl font-extrabold">{SIZES.find((s) => s.id === opt.size)!.name}, {SIZES.find((s) => s.id === opt.size)!.cm} cm{text && opt.size !== "privesok" ? `, „${text}“` : ""}</p>
           <dl className="mt-3 space-y-1">
             {[...q.lines, { label: "Doprava", value: q.shipping }, ...(q.cod ? [{ label: "Dobierka", value: q.cod }] : [])].map((l) => <div key={l.label} className="flex justify-between"><dt>{l.label}</dt><dd>{l.value ? eur(l.value) : "Zadarmo"}</dd></div>)}
-            <div className="flex items-baseline justify-between pt-3 font-display text-3xl font-semibold tracking-tight"><dt>Spolu</dt><dd>{eur(q.total)}</dd></div>
+            <div className="flex items-baseline justify-between pt-3 font-display text-3xl font-black tracking-tight"><dt>Spolu</dt><dd>{eur(q.total)}</dd></div>
           </dl>
-          <p className="mt-2 text-moss">S DPH. Vyrobená najneskôr {longDate(by)}.</p>
+          <p className="mt-2 text-slate">S DPH. Vyrobená najneskôr {longDate(by)}.</p>
           <div className="mt-5 space-y-2">
-            <div><Check checked={ok.model} onChange={(x) => { setOk({ ...ok, model: x }); setErrs({ ...errs, model: "" }); }}>Schvaľujem model. Viem, že je vyrobený na mieru a nedá sa vrátiť bez dôvodu.</Check>{errs.model && <p className="pl-8 text-sm font-semibold text-berry">{errs.model}</p>}</div>
-            <div><Check checked={ok.terms} onChange={(x) => { setOk({ ...ok, terms: x }); setErrs({ ...errs, terms: "" }); }}>Súhlasím s <Link to="/podmienky" target="_blank" className="link">obchodnými podmienkami</Link>.</Check>{errs.terms && <p className="pl-8 text-sm font-semibold text-berry">{errs.terms}</p>}</div>
+            <div><Check checked={ok.model} onChange={(x) => { setOk({ ...ok, model: x }); setErrs({ ...errs, model: "" }); }}>Schvaľujem model. Viem, že je vyrobený na mieru a nedá sa vrátiť bez dôvodu.</Check>{errs.model && <p className="pl-8 text-sm font-semibold text-danger">{errs.model}</p>}</div>
+            <div><Check checked={ok.terms} onChange={(x) => { setOk({ ...ok, terms: x }); setErrs({ ...errs, terms: "" }); }}>Súhlasím s <Link to="/podmienky" target="_blank" className="link">obchodnými podmienkami</Link>.</Check>{errs.terms && <p className="pl-8 text-sm font-semibold text-danger">{errs.terms}</p>}</div>
           </div>
           <button className="btn btn-main mt-5 w-full text-lg">Objednať s povinnosťou platby</button>
-          <div role="alert">{Object.values(errs).some(Boolean) && <p className="mt-3 font-semibold text-berry">Doplňte označené polia.</p>}</div>
-          <p className="mt-3 text-sm text-moss">Skúšobná verzia: objednávka sa uloží len vo vašom prehliadači a nič nezaplatíte.</p>
+          <div role="alert">{Object.values(errs).some(Boolean) && <p className="mt-3 font-semibold text-danger">Doplňte označené polia.</p>}</div>
+          <p className="mt-3 text-sm text-slate">Skúšobná verzia: objednávka sa uloží len vo vašom prehliadači a nič nezaplatíte.</p>
         </div>
       </aside>
     </form>

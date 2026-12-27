@@ -2,15 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Figure3D from "@/components/Figure3D";
 import Scale from "@/components/Scale";
-import { Faqs, sk } from "@/components/bits";
-import { BRAND, REAL_PAIRS, REVIEWS, type SizeId } from "@/lib/config";
-import { FAQ, SEGMENTS, asset, fig } from "@/lib/content";
+import { Faqs, Head } from "@/components/bits";
+import { REAL_PAIRS, REVIEWS, type SizeId } from "@/lib/config";
+import { FAQ, SEGMENTS, fig } from "@/lib/content";
 import { eur } from "@/lib/pricing";
 import { useStore } from "@/lib/store";
 import { SAMPLES } from "@/three/samples";
 import type { HairStyle } from "@/three/spec";
 
-const TOPS = [["#b3264a", "malinové"], ["#e2a233", "horčicové"], ["#3f7d6d", "zelené"], ["#3b5f8a", "modré"]] as const;
+const TOPS = [["#10b5cb", "tyrkysové"], ["#f68a1e", "oranžové"], ["#964fd8", "fialové"], ["#e23b74", "ružové"]] as const;
 const HAIRS: [HairStyle, string, string][] = [["curly", "#6b3a22", "Kučery"], ["short", "#2f211b", "Krátke"], ["long", "#c08a4a", "Dlhé"], ["bald", "#8a6a50", "Žiadne"]];
 
 export default function Home() {
@@ -23,146 +23,145 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-y-0 right-0 hidden w-[51%] bg-blush lg:block" aria-hidden />
-        <div className="wrap relative grid items-center lg:min-h-[41rem] lg:grid-cols-[1.02fr_1fr]">
-          <div className="relative z-10 py-10 lg:py-14 lg:pr-12">
-            <h1 className="h-xl max-w-[9.5ch]">Z vašej fotky spravíme figúrku</h1>
-            <p className="mt-6 max-w-[42ch] text-xl leading-relaxed">Nahrajte fotku a o chvíľu uvidíte, ako bude vyzerať. Keď sa vám zapáči, vytlačíme ju vo farbe a pošleme domov.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link to="/vytvorit" className="btn btn-main text-lg">Vytvoriť náhľad zadarmo</Link>
-              <p className="max-w-[26ch]">Od {eur(prices.privesok)}, hotová za {prices.daysMin} až {prices.daysMax} pracovných dní</p>
-            </div>
+      <section className="relative overflow-hidden bg-sky pt-20" style={{ backgroundImage: "radial-gradient(50% 60% at 8% 30%, #dcf5fa, transparent), radial-gradient(40% 50% at 95% 95%, #fdf6e4, transparent)" }}>
+        <div className="wrap relative grid items-center gap-10 py-12 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-16">
+          <div>
+            <h1 className="h-xl">Nahrajte fotku. <span className="relative inline-block text-teal">Vznikne figúrka.<svg aria-hidden className="absolute -bottom-3 left-0 h-4 w-full" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 3.6 Q 50 9.8 99 3.6 Q 50 5.2 1 3.6 Z" fill="#10b5cb" /></svg></span></h1>
+            <p className="mt-8 max-w-[46ch] text-xl leading-relaxed text-slate">O chvíľu uvidíte, ako bude vyzerať, a otočíte si ju zo všetkých strán. Keď sa vám zapáči, vytlačíme ju vo farbe a pošleme domov.</p>
+            <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-1 font-semibold">
+              {["Náhľad zadarmo", `od ${eur(prices.privesok)}`, `hotová za ${prices.daysMin} až ${prices.daysMax} pracovných dní`].map((t) => <li key={t} className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden />{t}</li>)}
+            </ul>
+            <div className="mt-9 flex flex-wrap gap-4"><Link to="/vytvorit" className="btn btn-main">Vytvoriť náhľad zadarmo</Link><Link to="/galeria" className="btn btn-quiet">Pozrieť ukážky</Link></div>
           </div>
-          <div className="-mx-5 bg-blush px-5 pb-6 lg:mx-0 lg:bg-transparent lg:px-0">
-            <Figure3D spec={hero} print poster={fig("hero")} label="Kučeravá figúrka s okuliarmi, ktorá máva" className="mx-auto h-[25rem] sm:h-[31rem] lg:h-[33rem]" />
-            <div className="relative flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
-              <div role="radiogroup" aria-label="Farba trička" className="flex items-center gap-1">
-                <span className="mr-1.5 font-semibold">Tričko</span>
-                {TOPS.map(([c, n], i) => (
-                  <button key={c} role="radio" aria-checked={top === i} aria-label={n} onClick={() => setTop(i)} className="grid h-11 w-10 place-items-center">
-                    <span className={`block h-7 w-7 rounded-full ${top === i ? "ring-3 ring-pine ring-offset-3 ring-offset-blush" : ""}`} style={{ background: c }} />
-                  </button>
-                ))}
-              </div>
-              <div role="radiogroup" aria-label="Vlasy" className="flex items-center gap-3">
-                <span className="font-semibold">Vlasy</span>
-                {HAIRS.map(([id, , n], i) => <button key={id} role="radio" aria-checked={hair === i} onClick={() => setHair(i)} className={`min-h-11 underline-offset-6 ${hair === i ? "font-semibold underline decoration-2" : "hover:underline"}`}>{n}</button>)}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="pt-20 md:pt-28" aria-labelledby="pre-koho">
-        <div className="wrap"><h2 id="pre-koho" className="h-lg max-w-[16ch]">Koho by ste si postavili na poličku?</h2></div>
-        <div className="mt-8 overflow-x-auto [scrollbar-width:thin]" tabIndex={0} role="group" aria-label="Ukážky figúrok, posúvajte do strany">
-          <ul className="mx-auto flex w-max min-w-full px-5 md:grid md:w-[min(1400px,100%)] md:min-w-0 md:grid-cols-[1.25fr_1fr_1fr_1fr_1fr]">
-            {SEGMENTS.map((s) => (
-              <li key={s.slug} className="w-60 md:w-auto">
-                <Link to={`/${s.slug}`} className="group block">
-                  <div className="flex h-72 items-end justify-center md:h-[21rem]"><img src={fig(s.img)} alt={s.alt} loading="lazy" width={s.img === "svadba" ? 900 : 800} height={1000} className="-mb-2 h-[96%] w-auto max-w-none md:h-auto md:max-h-[96%] md:w-full md:object-contain md:object-bottom" /></div>
-                  <div className="shelf relative bg-mist px-3 pt-4">
-                    <h3 className="text-2xl group-hover:text-berry group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{s.shelf}</h3>
-                    <p className="mt-1.5 pb-2 text-moss">{s.shelfNote}</p>
+          <div className="relative mx-auto w-full max-w-[34rem]">
+            <Blob className="-top-7 -left-6" d="M12 3 20 7.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9" />
+            <Blob className="-right-5 -bottom-6 z-10" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.300 1 2.100h5c0-.8.4-1.600 1-2.100A6 6 0 0 0 12 3" />
+            <div className="rounded-[2.75rem] bg-white p-3 shadow-lift">
+              <div className="rounded-[2.1rem] bg-[linear-gradient(160deg,#cdf0f6,#eefafc)] pb-4">
+                <Figure3D spec={hero} print poster={fig("hero")} label="Kučeravá figúrka s okuliarmi, ktorá máva" className="mx-auto h-[23rem] sm:h-[28rem]" />
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 px-3">
+                  <div role="radiogroup" aria-label="Farba trička" className="flex items-center">
+                    <span className="mr-1.5 font-semibold">Tričko</span>
+                    {TOPS.map(([c, n], k) => <button key={c} role="radio" aria-checked={top === k} aria-label={n} onClick={() => setTop(k)} className="grid h-11 w-10 place-items-center"><span className={`block h-7 w-7 rounded-full ${top === k ? "ring-3 ring-navy ring-offset-3 ring-offset-white" : ""}`} style={{ background: c }} /></button>)}
                   </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  <div role="radiogroup" aria-label="Vlasy" className="flex items-center gap-3">
+                    <span className="font-semibold">Vlasy</span>
+                    {HAIRS.map(([id, , n], k) => <button key={id} role="radio" aria-checked={hair === k} onClick={() => setHair(k)} className={`min-h-11 underline-offset-6 ${hair === k ? "font-bold text-teal underline decoration-2" : "hover:underline"}`}>{n}</button>)}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p className="mt-4 text-center text-slate">Potiahnite figúrku prstom alebo myšou a otočte si ju.</p>
+          </div>
         </div>
       </section>
 
-      {REAL_PAIRS.length > 0 && (
-        <section className="wrap pt-24">
-          <h2 className="h-lg">Fotka a figúrka z nej</h2>
-          <ul className="mt-8 grid gap-10 md:grid-cols-2">{REAL_PAIRS.map((p) => <li key={p.label}><div className="grid grid-cols-2"><img src={p.photo} alt={`Fotka: ${p.label}`} /><img src={p.figure} alt={`Figúrka: ${p.label}`} /></div><p className="shelf pt-3">{p.label}</p></li>)}</ul>
-        </section>
-      )}
-
-      <section className="mt-24 bg-pine text-mist md:mt-32" aria-labelledby="ako">
-        <div className="wrap py-16 md:py-24">
-          <h2 id="ako" className="h-lg">Od fotky po balík</h2>
-          <ol className="mt-12 grid gap-14 md:grid-cols-3 md:gap-10">
-            {[
-              ["1. Nahráte fotku", "Najlepšie jednu ostrú, kde je dobre vidno tvár. Zadarmo pripravíme tri náhľady denne.", <PhotoFrame key="a" className="h-56 rotate-[-4deg]" />],
-              ["2. Schválite model", "Otočíte si ho zo všetkých strán, vyberiete veľkosť a text na podstavec. Platíte až potom.", <img key="b" src={fig("hero")} alt="Hotový model figúrky" className="h-72" loading="lazy" />],
-              ["3. Vytlačíme a pošleme", "Pred tlačou model skontroluje človek. Figúrka rastie po vrstvách niekoľko hodín.", <img key="c" src={fig("tlac")} alt="Príšerka vytlačená do polovice, nad ňou tryska tlačiarne" className="h-72" loading="lazy" />],
-            ].map(([t, d, img]) => (
-              <li key={t as string} className="flex flex-col">
-                <div className="flex h-72 items-end justify-center bg-blush pb-1">{img}</div>
-                <h3 className="mt-6 text-[1.65rem]">{t}</h3>
-                <p className="mt-2 max-w-[38ch] text-mist/90">{d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="wrap pt-24 md:pt-32" aria-labelledby="velkost">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
-          <h2 id="velkost" className="h-lg max-w-[16ch]">{sk("Veľkosti v skutočnom pomere")}</h2>
-          <p className="max-w-[36ch]">V cene je farebná tlač aj podstavec. Text naň stojí {eur(prices.baseText)}, druhá postava {prices.secondPct} % z ceny.</p>
-        </div>
-        <Scale value={size} onChange={setSize} />
-        <div className="mt-6 flex flex-wrap gap-4">
-          <Link to={`/vytvorit?velkost=${size}`} className="btn btn-main">Pokračovať s touto veľkosťou</Link>
-          <Link to="/cennik" className="btn btn-quiet">Celý cenník</Link>
-        </div>
-      </section>
-
-      <section className="wrap grid gap-12 pt-24 md:pt-32 lg:grid-cols-[1fr_1.5fr] lg:gap-20" aria-labelledby="fotka">
-        <div>
-          <h2 id="fotka" className="h-lg">Aká fotka funguje</h2>
-          <p className="mt-5 max-w-[40ch] text-lg">Model je len taký dobrý ako fotka. Stačí mobil a okno. Ak je snímka príliš tmavá alebo malá, upozorníme vás hneď po nahratí.</p>
-        </div>
-        <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
-          {([["Ostrá tvár spredu", true, ""], ["Celá hlava aj s vlasmi", true, "scale-[.8] origin-bottom"], ["Rozmazaná", false, "blur-[5px]"], ["Proti svetlu", false, "brightness-[.22]"]] as const).map(([t, ok, fx]) => (
-            <li key={t}>
-              <div className="overflow-hidden"><PhotoFrame plain fx={fx} className="w-full" /></div>
-              <p className={`mt-3 flex gap-2 font-semibold ${ok ? "" : "text-berry"}`}><svg viewBox="0 0 20 20" className="mt-1 h-5 w-5 shrink-0" aria-hidden><path d={ok ? "M3 10.500 8 15.500 17 5" : "M4 4l12 12M16 4 4 16"} fill="none" stroke="currentColor" strokeWidth="2.6" /></svg><span><span className="sr-only">{ok ? "Vhodná: " : "Nevhodná: "}</span>{t}</span></p>
+      <section className="wrap pt-20 md:pt-28" aria-labelledby="pre-koho">
+        <Head badge="Pre koho" title="Koho by ste si postavili na poličku?" id="pre-koho" />
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          {SEGMENTS.map((s, k) => (
+            <li key={s.slug} className={k < 3 ? "lg:col-span-2" : "lg:col-span-3"}>
+              <Link to={`/${s.slug}`} className="tint group flex h-full flex-col overflow-hidden hover:shadow-lift" style={{ "--c": s.color } as React.CSSProperties}>
+                <img src={fig(s.img)} alt={s.alt} loading="lazy" className="mx-auto h-64 object-contain pt-5 transition-transform group-hover:scale-[1.03]" />
+                <div className="px-6 pt-3 pb-6"><h3 className="text-2xl">{s.shelf}</h3><p className="mt-1 text-slate">{s.shelfNote}</p></div>
+              </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-24 grid bg-blush md:mt-32 lg:grid-cols-[1.35fr_1fr]" aria-labelledby="vrstvy">
-        <img src={fig("detail")} alt="Zväčšený detail figúrky, na ktorom vidno vodorovné vrstvy tlače" loading="lazy" className="h-full max-h-[34rem] w-full object-cover" />
-        <div className="flex flex-col justify-center px-6 py-12 md:px-14">
-          <h2 id="vrstvy" className="h-lg max-w-[12ch]">Zblízka uvidíte vrstvy</h2>
-          <p className="mt-5 max-w-[44ch] text-lg">Tlačíme z farebného plastu, vrstvu po vrstve. Na dotyk cítiť jemné ryhy, podobne ako na dreve letokruhy. Drobné črty preto zjednodušujeme a tvár kreslíme čistými tvarmi.</p>
-          <p className="mt-4 max-w-[44ch] text-lg">Obrázky na tejto stránke sú počítačové modely. Fotografie vytlačených kusov doplníme.</p>
+      {REAL_PAIRS.length > 0 && (
+        <section className="wrap pt-24">
+          <Head badge="Naša práca" title="Fotka a figúrka z nej" />
+          <ul className="mt-10 grid gap-8 md:grid-cols-2">{REAL_PAIRS.map((p) => <li key={p.label} className="card overflow-hidden"><div className="grid grid-cols-2"><img src={p.photo} alt={`Fotka: ${p.label}`} /><img src={p.figure} alt={`Figúrka: ${p.label}`} /></div><p className="px-6 py-4 font-semibold">{p.label}</p></li>)}</ul>
+        </section>
+      )}
+
+      <section className="wrap pt-24 md:pt-32" aria-labelledby="ako">
+        <Head badge="Ako to funguje" title="Od fotky po balík v troch krokoch" id="ako" />
+        <ol className="mt-12 grid gap-6 md:grid-cols-3">
+          {[
+            ["1", "Nahráte fotku", "Najlepšie jednu ostrú, kde je dobre vidno tvár. Zadarmo pripravíme tri náhľady denne.", <PhotoFrame key="a" className="h-52 rotate-[-4deg]" />],
+            ["2", "Schválite model", "Otočíte si ho zo všetkých strán, vyberiete veľkosť a text na podstavec. Platíte až potom.", <img key="b" src={fig("hero")} alt="Hotový model figúrky" className="h-60" loading="lazy" />],
+            ["3", "Vytlačíme a pošleme", "Pred tlačou model skontroluje človek. Figúrka rastie po vrstvách niekoľko hodín.", <img key="c" src={fig("tlac")} alt="Príšerka vytlačená do polovice, nad ňou tryska tlačiarne" className="h-60" loading="lazy" />],
+          ].map(([n, t, d, img]) => (
+            <li key={t as string} className="card flex flex-col overflow-hidden">
+              <div className="flex h-64 items-center justify-center bg-ice">{img}</div>
+              <div className="p-7"><h3 className="flex items-center gap-3 text-2xl"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy text-lg text-white">{n}</span>{t}</h3><p className="mt-3 text-slate">{d}</p></div>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 rounded-[2.5rem] bg-navy px-6 py-9 text-center font-display text-xl font-extrabold text-white md:text-2xl">Najprv model <span className="text-glow">uvidíte a otočíte</span>, až potom <span className="text-glow">platíte</span>.</p>
+      </section>
+
+      <section className="wrap pt-24 md:pt-32" aria-labelledby="velkost">
+        <Head badge="Veľkosti a ceny" title={"Štyri veľkosti v\u00a0skutočnom pomere"} id="velkost">V cene je farebná tlač aj podstavec. Text naň stojí {eur(prices.baseText)}, druhá postava {prices.secondPct} % z ceny.</Head>
+        <div className="card mt-10 p-4 pt-6 md:p-10">
+          <Scale value={size} onChange={setSize} />
+          <div className="mt-6 flex flex-wrap gap-4"><Link to={`/vytvorit?velkost=${size}`} className="btn btn-main">Pokračovať s touto veľkosťou</Link><Link to="/cennik" className="btn btn-quiet">Celý cenník</Link></div>
+        </div>
+      </section>
+
+      <section className="wrap pt-24 md:pt-32" aria-labelledby="fotka">
+        <Head badge="Fotka" title="Aká fotka funguje" id="fotka">Stačí mobil a okno. Ak je snímka príliš tmavá alebo malá, upozorníme vás hneď po nahratí.</Head>
+        <ul className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-4">
+          {([["Ostrá tvár spredu", true, ""], ["Celá hlava aj s vlasmi", true, "scale-[.8] origin-bottom"], ["Rozmazaná", false, "blur-[5px]"], ["Proti svetlu", false, "brightness-[.22]"]] as const).map(([t, ok, fx]) => (
+            <li key={t} className="card overflow-hidden">
+              <PhotoFrame plain fx={fx} className="w-full" />
+              <p className={`flex gap-2 px-4 py-4 font-semibold ${ok ? "text-good" : "text-danger"}`}><svg viewBox="0 0 20 20" className="mt-1 h-5 w-5 shrink-0" aria-hidden><path d={ok ? "M3 10.500 8 15.500 17 5" : "M4 4l12 12M16 4 4 16"} fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" /></svg><span><span className="sr-only">{ok ? "Vhodná: " : "Nevhodná: "}</span>{t}</span></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap pt-24 md:pt-32" aria-labelledby="vrstvy">
+        <div className="card grid overflow-hidden lg:grid-cols-[1.25fr_1fr]">
+          <div className="relative"><img src={fig("detail")} alt="Zväčšený detail figúrky, na ktorom vidno vodorovné vrstvy tlače" loading="lazy" className="h-full max-h-[30rem] w-full object-cover" /><svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-8 w-full lg:hidden" aria-hidden><path d="M0 30q75-30 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0V60H0Z" fill="#fff" /></svg></div>
+          <div className="flex flex-col justify-center p-7 md:p-12">
+            <h2 id="vrstvy" className="h-lg">Zblízka uvidíte vrstvy</h2>
+            <p className="mt-4 text-slate">Tlačíme z farebného plastu, vrstvu po vrstve. Na dotyk cítiť jemné ryhy, podobne ako na dreve letokruhy.</p>
+            <p className="mt-3 text-slate">Obrázky na tejto stránke sú počítačové modely. Fotografie vytlačených kusov doplníme.</p>
+          </div>
         </div>
       </section>
 
       {REVIEWS.length >= 5 && (
-        <section className="wrap pt-24"><h2 className="h-lg">Čo píšu zákazníci</h2><ul className="mt-8 grid gap-8 md:grid-cols-3">{REVIEWS.map((r) => <li key={r.name + r.text}><p className="text-lg">{r.text}</p><p className="mt-2 text-moss">{r.name}</p></li>)}</ul></section>
+        <section className="wrap pt-24"><Head badge="Recenzie" title="Čo píšu zákazníci" /><ul className="mt-10 grid gap-6 md:grid-cols-3">{REVIEWS.map((r) => <li key={r.name + r.text} className="card p-7"><p>{r.text}</p><p className="mt-3 font-semibold">{r.name}</p></li>)}</ul></section>
       )}
 
-      <section className="wrap grid gap-8 pt-24 md:pt-32 lg:grid-cols-[1fr_1.7fr] lg:gap-16" aria-labelledby="otazky">
-        <div><h2 id="otazky" className="h-lg">Než pošlete fotku</h2><p className="mt-5"><Link to="/faq" className="link">Všetky otázky</Link></p></div>
-        <Faqs items={FAQ.slice(0, 5)} />
+      <section className="wrap pt-24 md:pt-32" aria-labelledby="otazky">
+        <Head badge="Otázky" title="Než pošlete fotku" id="otazky" />
+        <div className="mx-auto mt-10 max-w-3xl"><Faqs items={FAQ.slice(0, 5)} /><p className="mt-6 text-center"><Link to="/faq" className="link font-semibold">Všetky otázky</Link></p></div>
       </section>
 
       <section className="wrap pt-24 md:pt-32">
-        <div className="grid items-end gap-4 md:grid-cols-[1.3fr_1fr]">
-          <div className="pb-10">
-            <h2 className="h-xl max-w-[11ch]">Skúste to s vlastnou fotkou</h2>
-            <div className="mt-8 flex flex-wrap items-center gap-6"><Link to="/vytvorit" className="btn btn-main text-lg">Vytvoriť náhľad zadarmo</Link><p>Radšej sa spýtate? <Link className="link" to="/kontakt">Napíšte alebo zavolajte {BRAND.phone}</Link></p></div>
+        <div className="grid items-end gap-2 overflow-hidden rounded-[3rem] bg-[linear-gradient(135deg,#00839a,#00667a)] px-7 text-white md:grid-cols-[1.4fr_1fr] md:px-14">
+          <div className="py-12 md:py-16">
+            <h2 className="h-lg">Skúste to s{" "}vlastnou fotkou</h2>
+            <p className="mt-4 max-w-[42ch] text-lg">Náhľad je zadarmo a nič si nemusíte inštalovať.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"><Link to="/vytvorit" className="btn bg-white text-navy hover:bg-sky">Vytvoriť náhľad zadarmo</Link><Link className="font-semibold underline underline-offset-4" to="/kontakt">Radšej sa spýtam</Link></div>
           </div>
-          <img src={fig("dedko")} alt="Figúrka dedka s bielou bradou a okuliarmi" loading="lazy" className="mx-auto h-80 md:h-[27rem]" />
+          <img src={fig("dedko")} alt="Figúrka dedka s bielou bradou a okuliarmi" loading="lazy" className="mx-auto h-72 object-contain object-bottom md:h-[25rem]" />
         </div>
-        <div className="shelf" />
       </section>
-      <link rel="preload" as="image" href={asset("figurky/hero.webp")} />
     </>
+  );
+}
+
+/** Ručne kreslený krúžok s ikonou, ozdoba z techlabkids.sk */
+function Blob({ d, className }: { d: string; className: string }) {
+  return (
+    <span aria-hidden className={`absolute hidden h-20 w-20 place-items-center sm:grid ${className}`}>
+      <svg viewBox="0 0 100 100" className="absolute inset-0 text-pink/45"><path d="M50 6c22-2 40 12 43 34s-8 46-34 52S10 80 7 55 25 8 50 6Z" fill="#fff" stroke="currentColor" strokeWidth="2.500" /></svg>
+      <svg viewBox="0 0 24 24" className="relative h-8 w-8 text-teal" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+    </span>
   );
 }
 
 /** Zástupná „fotka“: výrez ukážkového modelu v ráme. Nahradí ju skutočná snímka. */
 function PhotoFrame({ className = "", fx = "", plain }: { className?: string; fx?: string; plain?: boolean }) {
   return (
-    <div className={`aspect-[4/5] overflow-hidden ${plain ? "" : "border-8 border-b-28 border-white shadow-[0_14px_26px_-14px_rgb(31_59_52/.7)]"} ${className}`} style={{ background: "linear-gradient(#bcd3d6 0 62%, #9fb894 62%)" }}>
+    <div className={`aspect-[4/5] overflow-hidden ${plain ? "" : "rounded-lg border-8 border-b-28 border-white shadow-[0_14px_26px_-14px_rgb(15_23_41/.7)]"} ${className}`} style={{ background: "linear-gradient(#bcd3d6 0 62%, #9fb894 62%)" }}>
       <div className={`h-full w-full ${fx}`}><img src={fig("hero")} alt="" className="mt-[4%] w-full max-w-none scale-[1.28] origin-top" /></div>
     </div>
   );

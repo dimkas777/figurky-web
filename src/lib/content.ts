@@ -2,13 +2,13 @@ export const asset = (p: string) => import.meta.env.BASE_URL + p;
 export const fig = (n: string) => asset(`figurky/${n}.webp`);
 
 export interface Segment {
-  slug: string; nav: string; img: string; alt: string; shelf: string; shelfNote: string;
+  slug: string; color: string; nav: string; img: string; alt: string; shelf: string; shelfNote: string;
   title: string; lead: string; points: [string, string][]; faq: [string, string][]; cta: string; preset?: string;
 }
 
 export const SEGMENTS: Segment[] = [
   {
-    slug: "svadba", nav: "Svadba", img: "svadba", alt: "Figúrka ženícha v zelenom obleku a nevesty so závojom na spoločnom podstavci",
+    slug: "svadba", color: "#e23b74", nav: "Svadba", img: "svadba", alt: "Figúrka ženícha v zelenom obleku a nevesty so závojom na spoločnom podstavci",
     shelf: "Svadobný pár", shelfNote: "Na tortu aj na poličku po nej",
     title: "Vy dvaja na svadobnej torte",
     lead: "Figúrka podľa fotky, s vašimi vlasmi, šatami a oblekom. Po svadbe zostane doma, nie v krabici od torty.",
@@ -24,7 +24,7 @@ export const SEGMENTS: Segment[] = [
     cta: "Vytvoriť náhľad páru zadarmo", preset: "couple",
   },
   {
-    slug: "deti", nav: "Deti a kresby", img: "kresba", alt: "Zelená príšerka s tromi očami podľa detskej kresby",
+    slug: "deti", color: "#27a567", nav: "Deti a kresby", img: "kresba", alt: "Zelená príšerka s tromi očami podľa detskej kresby",
     shelf: "Detská kresba", shelfNote: "Príšerka z papiera do ruky",
     title: "Kresba z chladničky, ktorá stojí na vlastných nohách",
     lead: "Vytlačíme dieťa ako figúrku alebo postavičku, ktorú nakreslilo. Aj s tromi očami a rukami rôznej dĺžky.",
@@ -40,7 +40,7 @@ export const SEGMENTS: Segment[] = [
     cta: "Vytvoriť náhľad dieťaťa zadarmo",
   },
   {
-    slug: "zvierata", nav: "Zvieratá", img: "pes", alt: "Sediaci hnedo-biely pes s červeným obojkom",
+    slug: "zvierata", color: "#f68a1e", nav: "Zvieratá", img: "pes", alt: "Sediaci hnedo-biely pes s červeným obojkom",
     shelf: "Pes alebo mačka", shelfNote: "Aj so škvrnou na správnom mieste",
     title: "Váš pes. Vydrží sedieť, kým ho odfotíte",
     lead: "Prenesieme farbu srsti, škvrny aj uši. Stačí fotka, na ktorej sa pozerá približne do objektívu.",
@@ -56,7 +56,7 @@ export const SEGMENTS: Segment[] = [
     cta: "Vytvoriť náhľad zvieraťa zadarmo", preset: "dog",
   },
   {
-    slug: "postavy", nav: "Hrdinovia", img: "rytier", alt: "Rytier s korunou, červeným plášťom a zdvihnutým mečom",
+    slug: "postavy", color: "#964fd8", nav: "Hrdinovia", img: "rytier", alt: "Rytier s korunou, červeným plášťom a zdvihnutým mečom",
     shelf: "Vaša postava z hry", shelfNote: "Meč, plášť a vaša tvár",
     title: "Vaša postava konečne mimo tabuľky so štatistikami",
     lead: "Rytier, čarodejnica alebo kapitánka vesmírnej lode s vašou tvárou. Vymyslíte ju vy, my ju vytlačíme.",
@@ -72,7 +72,7 @@ export const SEGMENTS: Segment[] = [
     cta: "Vytvoriť náhľad hrdinu zadarmo",
   },
   {
-    slug: "firmy", nav: "Firmy", img: "maskot", alt: "Firemný maskot v tvare usmiateho domčeka s červenou strechou",
+    slug: "firmy", color: "#10b5cb", nav: "Firmy", img: "maskot", alt: "Firemný maskot v tvare usmiateho domčeka s červenou strechou",
     shelf: "Firemný maskot", shelfNote: "Od jedného kusa po sériu",
     title: "Maskot, ktorý sa dá postaviť na stôl",
     lead: "Z loga, kresby alebo fotky kolegu pripravíme model a vytlačíme jeden kus aj sériu.",
@@ -90,7 +90,8 @@ export const SEGMENTS: Segment[] = [
 ];
 
 export const FAQ: [string, string][] = [
-  ["Bude sa figúrka naozaj podobať?", "Je to štylizovaná postavička, nie presná kópia tváre. Spoznáte účes, okuliare, bradu, oblečenie a farby. Celý model uvidíte pred zaplatením a môžete ho odmietnuť."],
+  ["Bude sa figúrka naozaj podobať?", "Vyberiete si štýl. Roztomilá má veľkú hlavu a zjednodušenú tvár, realistická má bežné proporcie a drží sa fotky. Ani jedna nie je presná kópia. Celý model uvidíte pred zaplatením a môžete ho odmietnuť."],
+  ["Dá sa vyrobiť realistická figúrka dieťaťa?", "Nie. Deti vyrábame len v roztomilom štýle, realistický je pre dospelých."],
   ["Koľko to trvá?", "Výroba zaberie {dni} pracovných dní od zaplatenia, potom počítajte 1 až 2 dni na dopravu. Prednostná výroba sa dá pridať v objednávke."],
   ["Môžem poslať fotku dieťaťa?", "Áno, ak ste jeho rodič alebo máte súhlas rodiča. Fotku použijeme len na výrobu modelu. Bez objednávky ju zmažeme po 7 dňoch, s objednávkou 60 dní po doručení."],
   ["Čo ak ma na fotke nie je celého vidno?", "Dôležitá je tvár a vlasy. Zvyšok postavy doplníme a oblečenie môžete opísať v poznámke."],

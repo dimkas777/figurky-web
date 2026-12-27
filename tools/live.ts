@@ -44,7 +44,7 @@ const deps: Deps = {
     if (spent() + r.credits > r.daily) throw new Error("LIMIT_BUDGET");
     if (r.parent && live("model").some((x) => x.parent === r.parent)) throw new Error("one_model_per_sketch");
     const id = randomUUID();
-    rows.set(id, { id, kind: r.kind, parent: r.parent ?? null, meshy_id: null, status: "reserved", error: null, credits: r.credits, device: r.device, ip: r.ip });
+    rows.set(id, { id, kind: r.kind, parent: r.parent ?? null, meshy_id: null, style: "cute", status: "reserved", error: null, credits: r.credits, device: r.device, ip: r.ip });
     console.log(`${r.kind === "sketch" ? "Эскиз" : "3D-модель"}: отправляю, ${r.credits} кредитов`);
     return id;
   },

@@ -4,10 +4,10 @@ import { useStore } from "@/lib/store";
 export function Faqs({ items }: { items: [string, string][] }) {
   const { prices } = useStore();
   return (
-    <div className="border-b border-pine/30">
+    <div className="space-y-3">
       {items.map(([q, a]) => (
-        <details key={q} className="group border-t border-pine/30">
-          <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-lg font-semibold hover:text-berry [&::-webkit-details-marker]:hidden">
+        <details key={q} className="card group rounded-3xl! px-6">
+          <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-lg font-semibold hover:text-teal [&::-webkit-details-marker]:hidden">
             {q}
             <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 transition-transform group-open:rotate-45" aria-hidden><path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth="2.2" /></svg>
           </summary>
@@ -18,27 +18,33 @@ export function Faqs({ items }: { items: [string, string][] }) {
   );
 }
 
+/** Stredný nadpis sekcie so štítkom, ako na techlabkids.sk */
+export function Head({ badge, title, id, children }: { badge: string; title: string; id?: string; children?: ReactNode }) {
+  return (
+    <div className="mx-auto max-w-3xl text-center">
+      <p className="badge">{badge}</p>
+      <h2 id={id} className="h-lg mt-4">{title}</h2>
+      {children && <div className="mx-auto mt-4 max-w-[58ch] text-lg text-slate">{children}</div>}
+    </div>
+  );
+}
+
 export function Field({ label, error, hint, children, id }: { label: string; error?: string; hint?: string; children: ReactNode; id: string }) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block font-semibold">{label}</label>
       {children}
-      {hint && !error && <p className="mt-1 text-sm text-moss">{hint}</p>}
-      {error && <p id={`${id}-err`} className="mt-1 text-sm font-semibold text-berry">{error}</p>}
+      {hint && !error && <p className="mt-1 text-sm text-slate">{hint}</p>}
+      {error && <p id={`${id}-err`} className="mt-1 text-sm font-semibold text-danger">{error}</p>}
     </div>
   );
 }
 
-/** Nadpisové písmo má mäkčeň v ľ, ť, ď tesne pri ďalšom písmene. Pred k, l, h, b sa stráca, preto pridáme medzeru. */
-export function sk(t: string): ReactNode {
-  return t.split(/([ľťď](?=[bdfhklt]))/).map((p, i) => (i % 2 ? <span key={i} className="mr-[0.11em]">{p}</span> : p));
-}
-
 export function PageHead({ title, lead }: { title: string; lead?: string }) {
   return (
-    <div className="wrap pt-14 pb-10 md:pt-20">
-      <h1 className="h-lg max-w-[18ch]">{sk(title)}</h1>
-      {lead && <p className="mt-5 max-w-[58ch] text-xl leading-relaxed">{lead}</p>}
+    <div className="wrap pt-14 pb-10 text-center md:pt-20">
+      <h1 className="h-lg mx-auto max-w-[22ch]">{title}</h1>
+      {lead && <p className="mx-auto mt-5 max-w-[58ch] text-lg leading-relaxed text-slate">{lead}</p>}
     </div>
   );
 }

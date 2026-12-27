@@ -1,12 +1,13 @@
 /**
- * Generátor figúrok cez Meshy Creative Lab Figure.
- *   POST {action:"sketch", image, device}         -> {job}
+ * Generátor figúrok cez Meshy: štýl cute ide cez Creative Lab Figure, real cez Image to Image a Image to 3D.
+ *   POST {action:"sketch", image, device, style, adult} -> {job}
  *   POST {action:"model", job, email, device}     -> {job}
  *   GET  ?job=<id>                                -> {status, progress, error?}
  *   GET  ?file=<id>                               -> obrázok náhľadu alebo GLB
  * Kľúč k Meshy ostáva na serveri. Fotku neukladáme, posiela sa priamo generátoru.
  */
-export interface Row { id: string; kind: "sketch" | "model"; parent: string | null; meshy_id: string | null; status: "reserved" | "running" | "done" | "failed"; error: string | null }
+export type Style = "cute" | "real";
+export interface Row { id: string; kind: "sketch" | "model"; parent: string | null; meshy_id: string | null; style: Style; status: "reserved" | "running" | "done" | "failed"; error: string | null }
 export interface Reserve { kind: Row["kind"]; device: string; ip: string; credits: number; deviceMax: number; ipMax: number; daily: number; parent?: string; email?: string }
 export interface Deps {
   key: string;
@@ -23,13 +24,25 @@ export interface Deps {
   read(path: string): Promise<Uint8Array | null>;
 }
 
-const API = "https://api.meshy.ai/openapi/creative-lab/figure/v1";
-const COST = { sketch: 6, model: 30 };
+const HOST = "https://api.meshy.ai/openapi";
+const LAB = `${HOST}/creative-lab/figure/v1`;
+const COST = { cute: { sketch: 6, model: 30 }, real: { sketch: 9, model: 30 } };
+/** Zadanie je pevné, návštevník doň nevie nič dopísať */
+const REAL_PROMPT = [
+  "Turn the adult person in this photo into a realistic collectible 3D printed figurine of the same person.",
+  "Keep the likeness: face shape, facial features, age, hairstyle and hair color, facial hair, glasses, body build.",
+  "Keep the same clothes and colors from the photo, fully clothed. If part of the body is not visible, complete it with plain everyday trousers and shoes that match.",
+  "Natural human proportions, head not enlarged, not a cartoon, not chibi.",
+  "One single figure, whole body from head to shoes, standing straight, relaxed arms slightly away from the body, front view.",
+  "Matte painted plastic look, crisp but sturdy shapes with no thin loose strands, even studio light, no base, no text, no other objects.",
+].join(" ");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const path = (r: Pick<Row, "id" | "kind">) => (r.kind === "sketch" ? `sketch/${r.id}.png` : `model/${r.id}.glb`);
 
 const MSG = {
   photo: "Z tejto fotky sa náhľad nedá pripraviť. Skúste ostrejšiu, na ktorej je jeden človek a dobre vidno tvár.",
+  credits: "Generátor má na dnes vyčerpanú kapacitu. Skúste to neskôr, pokus sme vám nezapočítali.",
+  adult: "Realistický štýl je len pre dospelých. Pre dieťa vyberte roztomilý.",
   limit: "Dnešné náhľady zadarmo ste už použili. Ďalšie budú zajtra.",
   budget: "Dnes sme pripravili maximum náhľadov. Skúste to zajtra alebo nám fotku pošlite cez kontakt.",
   busy: "Generátor je práve vyťažený. Skúste to o minútu, pokus sme vám nezapočítali.",
@@ -64,13 +77,17 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
 
     if (b.action === "sketch") {
       if (typeof b.image !== "string" || b.image.length > 9_000_000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.image)) throw new Fail(400, MSG.photo);
-      return json({ job: await start(d, "sketch", { image_url: b.image }, { kind: "sketch", device: b.device, ip, credits: COST.sketch, deviceMax: d.perDevice ?? 3, ipMax: Math.max(12, d.perDevice ?? 0), daily: d.dailyCredits }) });
+      const style: Style = b.style === "real" ? "real" : "cute";
+      if (style === "real" && b.adult !== true) throw new Fail(400, MSG.adult);
+      const body = style === "real" ? { ai_model: "nano-banana-pro", prompt: REAL_PROMPT, reference_image_urls: [b.image], aspect_ratio: "3:4", background: "opaque" } : { image_url: b.image };
+      return json({ job: await start(d, "sketch", style, body, { kind: "sketch", device: b.device, ip, credits: COST[style].sketch, deviceMax: d.perDevice ?? 3, ipMax: Math.max(12, d.perDevice ?? 0), daily: d.dailyCredits }) });
     }
     if (b.action === "model") {
       if (typeof b.email !== "string" || b.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) throw new Fail(400, "Skontrolujte e-mail.");
       const sketch = await load(d, b.job);
       if (sketch.kind !== "sketch" || sketch.status !== "done") throw new Fail(400, MSG.bad);
-      return json({ job: await start(d, "model", { input_task_id: sketch.meshy_id }, { kind: "model", device: b.device, ip, credits: COST.model, deviceMax: d.perDevice ?? 3, ipMax: Math.max(8, d.perDevice ?? 0), daily: d.dailyCredits, parent: sketch.id, email: b.email }) });
+      const body = { input_task_id: sketch.meshy_id, ...(sketch.style === "real" && { texture_model: "meshy-7", target_formats: ["glb"], moderation: true }) };
+      return json({ job: await start(d, "model", sketch.style, body, { kind: "model", device: b.device, ip, credits: COST[sketch.style].model, deviceMax: d.perDevice ?? 3, ipMax: Math.max(8, d.perDevice ?? 0), daily: d.dailyCredits, parent: sketch.id, email: b.email }) });
     }
     throw new Fail(400, MSG.bad);
   } catch (e) {
@@ -87,7 +104,7 @@ async function load(d: Deps, id: unknown) {
   return row;
 }
 
-async function start(d: Deps, kind: Row["kind"], body: Record<string, unknown>, r: Reserve) {
+async function start(d: Deps, kind: Row["kind"], style: Style, body: Record<string, unknown>, r: Reserve) {
   let id: string;
   try { id = await d.reserve(r); } catch (e) {
     const m = String((e as Error)?.message ?? e);
@@ -96,21 +113,24 @@ async function start(d: Deps, kind: Row["kind"], body: Record<string, unknown>, 
     if (m.includes("one_model_per_sketch")) throw new Fail(409, "Z tohto náhľadu sa už model pripravuje.");
     throw e;
   }
+  const url = style === "real" ? `${HOST}/v2/${kind === "sketch" ? "image-to-image" : "image-to-3d"}` : `${LAB}/${kind === "sketch" ? "prototype" : "build"}`;
   let res: Response;
-  try { res = await d.fetch(`${API}/${kind === "sketch" ? "prototype" : "build"}`, { method: "POST", headers: { Authorization: `Bearer ${d.key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch (e) {
+  try { res = await d.fetch(url, { method: "POST", headers: { Authorization: `Bearer ${d.key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch (e) {
     // Nevieme, či úloha vznikla, preto kredity ostávajú započítané a nič neopakujeme
     console.error("Meshy: odoslanie zlyhalo", e);
     await d.update(id, { error: "neznámy výsledok odoslania" });
     throw new Fail(502, "Spojenie s generátorom zlyhalo. Skúste to o niekoľko minút.");
   }
   const out = await res.json().catch(() => null);
-  if (!res.ok || typeof out?.result !== "string") {
+  const task = out?.result ?? out?.id; // staršie API vracia result, v2 celú úlohu
+  if (!res.ok || typeof task !== "string") {
     await d.update(id, { status: "failed", error: `meshy ${res.status}: ${String(out?.message ?? "").slice(0, 200)}` });
     if (res.status === 401 || res.status === 402) console.error("Meshy: skontrolujte kľúč, plán a kredity", res.status);
     if (res.status === 400 || res.status === 403) throw new Fail(422, MSG.photo);
+    if (res.status === 402) throw new Fail(503, MSG.credits);
     throw res.status === 429 ? new Fail(503, MSG.busy) : new Fail(503, MSG.down);
   }
-  await d.update(id, { status: "running", meshy_id: out.result });
+  await d.update(id, { status: "running", meshy_id: task, style });
   return id;
 }
 
@@ -119,7 +139,8 @@ async function refresh(d: Deps, row: Row) {
   if (row.status === "done") return { status: "done", progress: 100 };
   if (row.status === "failed") return { status: "failed", progress: 0, error: MSG.failed };
   if (!row.meshy_id) return { status: "running", progress: 0 };
-  const res = await d.fetch(`${API}/${row.kind === "sketch" ? "prototype" : "build"}/${encodeURIComponent(row.meshy_id)}`, { headers: { Authorization: `Bearer ${d.key}` } });
+  const id = encodeURIComponent(row.meshy_id);
+  const res = await d.fetch(row.style === "real" ? `${HOST}/v2/tasks/${id}` : `${LAB}/${row.kind === "sketch" ? "prototype" : "build"}/${id}`, { headers: { Authorization: `Bearer ${d.key}` } });
   if (!res.ok) {
     if (res.status === 404) { await d.update(row.id, { status: "failed", error: "meshy 404" }); return { status: "failed", progress: 0, error: MSG.failed }; }
     return { status: "running", progress: 0 }; // prechodná chyba, web sa opýta znova
@@ -130,7 +151,8 @@ async function refresh(d: Deps, row: Row) {
     return { status: "failed", progress: 0, error: MSG.failed };
   }
   if (t.status !== "SUCCEEDED") return { status: "running", progress: Number(t.progress) || 0 };
-  const src = row.kind === "sketch" ? t.image_urls?.[0] : t.model_urls?.glb;
+  const o = t.output ?? t;
+  const src = row.kind === "sketch" ? o.image_urls?.[0] : o.model_urls?.glb;
   const file = src ? await d.fetch(src) : null;
   if (!file?.ok) return { status: "running", progress: 99 };
   await d.put(path(row), new Uint8Array(await file.arrayBuffer()), row.kind === "sketch" ? "image/png" : "model/gltf-binary");

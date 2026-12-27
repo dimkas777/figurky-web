@@ -1,7 +1,6 @@
 /** Všetko, čo sa pri ostrom spustení mení na jednom mieste. */
 export const BRAND = {
-  /** Pracovný názov. Definitívny určí vedenie. */
-  name: "Drobec",
+  name: "TechLabKids",
   operator: "TechLabKids",
   company: "[obchodné meno]",
   address: "[ulica, PSČ, mesto]",
@@ -10,6 +9,9 @@ export const BRAND = {
   phone: "[telefón]",
   pickup: "[adresa osobného odberu]",
 };
+
+/** Údaj v hranatých zátvorkách ešte nie je doplnený */
+export const filled = (v: string) => !v.startsWith("[");
 
 /** Skúšobný režim: bez platieb, bez odosielania fotiek, objednávky len v prehliadači. */
 export const DEMO = true;

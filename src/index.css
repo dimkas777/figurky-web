@@ -1,52 +1,66 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque/wdth.css";
-@import "@fontsource-variable/bricolage-grotesque/wght.css";
-@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/nunito/wght.css";
+@import "@fontsource-variable/inter/wght.css";
 
+/* Farby, písma a zaoblenia podľa techlabkids.sk */
 @theme {
-  --color-mist: #f3f4f1;
-  --color-plaster: #e2e6df;
-  --color-pine: #1f3b34;
-  --color-moss: #52695f;
-  --color-berry: #b3264a;
-  --color-berry-deep: #8f1b39;
-  --color-blush: #f2c9cf;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-paper: #f6f7f9;
+  --color-sky: #f5fdff;
+  --color-ice: #e2f5f9;
+  --color-line: #e5e7eb;
+  --color-navy: #0f1729;
+  --color-slate: #4d5768;
+  --color-cyan: #10b5cb;
+  --color-glow: #48dff4;
+  --color-teal: #00778a;
+  --color-danger: #c0263a;
+  --color-good: #187a3d;
+  --color-orange: #f68a1e;
+  --color-violet: #964fd8;
+  --color-green: #27a567;
+  --color-pink: #e23b74;
+  --font-display: "Nunito Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --shadow-soft: 0 4px 20px -4px rgb(15 23 41 / 0.08);
+  --shadow-lift: 0 12px 40px -12px rgb(15 23 41 / 0.18);
 }
 
 @layer base {
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { background: var(--color-mist); color: var(--color-pine); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 680; letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance; }
+  body { background: var(--color-paper); color: var(--color-navy); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3, legend.h-md, caption.h-md { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
   p { text-wrap: pretty; }
   button, [role="button"], summary, label, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--color-berry); outline-offset: 3px; }
-  ::selection { background: var(--color-blush); }
+  :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
+  ::selection { background: #b8ecf4; }
 }
 
 @layer components {
-  .wrap { width: min(1240px, 100% - 2.5rem); margin-inline: auto; }
-  .h-xl { font-size: clamp(2.85rem, 6.3vw, 5.9rem); line-height: 0.94; letter-spacing: -0.034em; }
-  .h-lg { font-size: clamp(2.1rem, 4.2vw, 3.6rem); letter-spacing: -0.022em; }
-  .h-md { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.7rem 1.6rem; border-radius: 999px; font-weight: 650; line-height: 1.2; text-align: center; transition: background-color 0.15s; }
-  .btn-main { background: var(--color-berry); color: #fff; }
-  .btn-main:hover { background: var(--color-berry-deep); }
-  .btn-main:disabled { background: #c9cfc9; color: #55625c; }
-  .btn-quiet { box-shadow: inset 0 0 0 1.5px var(--color-pine); }
-  .btn-quiet:hover { background: var(--color-plaster); }
+  .wrap { width: min(1200px, 100% - 2.25rem); margin-inline: auto; }
+  .h-xl { font-size: clamp(2.5rem, 5.2vw, 4.1rem); line-height: 1.04; letter-spacing: -0.025em; }
+  .h-lg { font-size: clamp(2rem, 3.8vw, 3rem); }
+  .h-md { font-size: clamp(1.35rem, 2vw, 1.65rem); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0.7rem 1.9rem; border-radius: 1rem; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 800; line-height: 1.2; text-align: center; transition: background-color 0.15s, box-shadow 0.15s; }
+  .btn-main { background: #008ea3; color: #fff; box-shadow: 0 16px 26px -10px rgb(16 181 203 / 0.5); }
+  .btn-main:hover { background: #00778a; }
+  .btn-main:disabled { background: #d5dae1; color: #566071; box-shadow: none; }
+  .btn-quiet { background: #fff; box-shadow: inset 0 0 0 2px var(--color-line); }
+  .btn-quiet:hover { box-shadow: inset 0 0 0 2px var(--color-cyan); }
+  .btn-small { min-height: 2.75rem; padding: 0.4rem 1.25rem; font-size: 1.1875rem; }
   .link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
-  .link:hover { color: var(--color-berry); }
-  .field { width: 100%; min-height: 3.1rem; padding: 0.6rem 0.9rem; background: #fff; border: 1.5px solid #9aaaa2; border-radius: 8px; }
-  .field:focus { outline: 3px solid var(--color-blush); border-color: var(--color-berry); }
-  .field[aria-invalid="true"] { border-color: var(--color-berry); }
-  /* Popiska ako v múzeu: stojí pod figúrkou na polici */
-  .shelf { border-top: 3px solid var(--color-pine); }
-  .choice { display: block; width: 100%; padding: 0.8rem 1rem; text-align: left; background: #fff; border: 1.5px solid #c3ccc5; border-radius: 8px; }
-  .choice:hover { border-color: var(--color-pine); }
-  .choice[aria-checked="true"], .choice[aria-pressed="true"] { border-color: var(--color-pine); box-shadow: inset 0 0 0 1.5px var(--color-pine); }
+  .link:hover { color: var(--color-teal); }
+  .field { width: 100%; min-height: 3.25rem; padding: 0.6rem 1rem; background: #fff; border: 1.5px solid #949eae; border-radius: 1rem; }
+  .field:focus { outline: 3px solid #b8ecf4; border-color: var(--color-teal); }
+  .field[aria-invalid="true"] { border-color: var(--color-danger); }
+  .badge { display: inline-block; padding: 0.4rem 1.1rem; border-radius: 999px; background: #dcf2f6; color: var(--color-teal); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+  .card { background: #fff; border: 1px solid var(--color-line); border-radius: 2rem; box-shadow: var(--shadow-soft); }
+  /* Farebná karta: farbu nastavuje premenná --c */
+  .tint { border: 1px solid color-mix(in srgb, var(--c) 42%, white); border-radius: 2rem; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 20%, white), color-mix(in srgb, var(--c) 7%, white)); box-shadow: var(--shadow-soft); }
+  .shelf { border-top: 2px solid var(--color-line); }
+  .choice { display: block; width: 100%; padding: 0.85rem 1.1rem; text-align: left; background: #fff; border: 2px solid var(--color-line); border-radius: 1rem; }
+  .choice:hover { border-color: var(--color-cyan); }
+  .choice[aria-checked="true"], .choice[aria-pressed="true"] { border-color: var(--color-teal); background: #f0fbfd; }
   .prose-sk h2 { font-size: 1.45rem; margin: 2.2rem 0 0.6rem; }
   .prose-sk p, .prose-sk ul { margin-bottom: 0.9rem; max-width: 68ch; }
   .prose-sk ul { list-style: disc; padding-left: 1.3rem; }

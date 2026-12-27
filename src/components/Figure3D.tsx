@@ -19,7 +19,7 @@ export default function Figure3D({ spec, print, className = "", poster, label, o
       try {
         const [{ FigureStage }] = await Promise.all([
           import("@/three/stage"),
-          document.fonts?.load('700 40px "Bricolage Grotesque Variable"', "áčďéľšťž").catch(() => undefined),
+          document.fonts?.load('800 40px "Nunito Variable"', "áčďéľšťž").catch(() => undefined),
         ]);
         if (dead || !canvas.current) return;
         const s = new FigureStage(canvas.current, { interactive: true, preserve: true });
